@@ -1,5 +1,20 @@
 package com.trieuphu.millionaire_game_backend.service;
 
-public class AuthService {
-    void register(String username, String password) {}
+import com.trieuphu.millionaire_game_backend.dto.request.ChangePasswordRequest;
+import com.trieuphu.millionaire_game_backend.dto.request.RegisterRequest;
+import com.trieuphu.millionaire_game_backend.dto.response.LoginResponse;
+import com.trieuphu.millionaire_game_backend.dto.response.UserResponse;
+
+public interface AuthService {
+    String TOKEN_ISSUER = "millionaire-game";
+
+    UserResponse register(RegisterRequest request);
+
+    LoginResponse login(String login, String password);
+
+    void logout(String tokenId);
+
+    void changePassword(ChangePasswordRequest request);
+
+    UserResponse me();
 }
