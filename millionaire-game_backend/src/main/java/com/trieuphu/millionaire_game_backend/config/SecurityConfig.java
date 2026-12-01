@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.List;
+import java.util.Locale;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,11 +20,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2Error;
-import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -30,6 +30,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
@@ -37,7 +39,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain security(HttpSecurity http) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, AuthTokenRepository tokens) throws Exception {
         var resolver = new DefaultBearerTokenResolver();
         var challenge = new BearerTokenAuthenticationEntryPoint();
         return http
@@ -45,14 +47,21 @@ public class SecurityConfig {
                 .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/profile").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/users/profile").authenticated()
+                        .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
+                .exceptionHandling(errors -> errors.accessDeniedHandler((request, response, exception) -> {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    writeMessage(response, "Bạn không có quyền thực hiện thao tác này.");
+                }))
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(request -> isPublicAuthRequest(request.getMethod(), request.getServletPath())
                                 ? null : resolver.resolve(request))
-                        .jwt(jwt -> {})
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(token -> authenticateSession(token, tokens)))
                         .authenticationEntryPoint((request, response, exception) -> {
                             challenge.commence(request, response, exception);
-                            writeUnauthorized(response);
+                            writeMessage(response, "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.");
                         }))
                 .build();
     }
@@ -82,11 +91,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecretKey key, AuthTokenRepository tokens) {
+    JwtDecoder jwtDecoder(SecretKey key) {
         var decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                JwtValidators.createDefaultWithIssuer(AuthService.TOKEN_ISSUER),
-                jwt -> validateSession(jwt, tokens)));
+        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(AuthService.TOKEN_ISSUER));
         return decoder;
     }
 
@@ -105,30 +112,26 @@ public class SecurityConfig {
         return "POST".equals(method) && ("/api/auth/register".equals(path) || "/api/auth/login".equals(path));
     }
 
-    private static OAuth2TokenValidatorResult validateSession(Jwt jwt, AuthTokenRepository tokens) {
+    private static JwtAuthenticationToken authenticateSession(Jwt jwt, AuthTokenRepository tokens) {
         String subject = jwt.getSubject();
-        if (jwt.getId() != null && subject != null && subject.matches("[1-9][0-9]{0,18}")) {
-            Long id;
-            try {
-                id = Long.valueOf(subject);
-            } catch (NumberFormatException exception) {
-                return invalidSession();
-            }
-            if (tokens.existsByTokenIdAndUser_UserIdAndUser_StatusTrueAndExpiresAtAfter(
-                    jwt.getId(), id, Instant.now())) {
-                return OAuth2TokenValidatorResult.success();
-            }
+        if (jwt.getId() == null || subject == null || !subject.matches("[1-9][0-9]{0,18}")) {
+            throw new InvalidBearerTokenException("Invalid session");
         }
-        return invalidSession();
+        Long userId;
+        try {
+            userId = Long.valueOf(subject);
+        } catch (NumberFormatException exception) {
+            throw new InvalidBearerTokenException("Invalid session");
+        }
+        String role = tokens.findActiveSessionRole(jwt.getId(), userId, Instant.now())
+                .orElseThrow(() -> new InvalidBearerTokenException("Invalid session"));
+        var authority = new SimpleGrantedAuthority("ROLE_" + role.toUpperCase(Locale.ROOT));
+        return new JwtAuthenticationToken(jwt, List.of(authority));
     }
 
-    private static OAuth2TokenValidatorResult invalidSession() {
-        return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
-    }
-
-    private static void writeUnauthorized(HttpServletResponse response) throws IOException {
+    private static void writeMessage(HttpServletResponse response, String message) throws IOException {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
-        response.getWriter().write("{\"message\":\"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\"}");
+        response.getWriter().write("{\"message\":\"" + message + "\"}");
     }
 }
