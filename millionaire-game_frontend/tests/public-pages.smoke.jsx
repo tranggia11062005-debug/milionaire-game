@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import AppRoutes from "../src/routers/AppRoutes.jsx";
+import { AuthContext } from "../src/context/auth.js";
 import { articles, filterArticles, getArticle } from "../src/data/articles.js";
 import { prizes } from "../src/data/gameGuide.js";
 const cases = [
@@ -15,13 +16,34 @@ const cases = [
 for (const [route, content] of cases) {
   const html = renderToString(
     <MemoryRouter initialEntries={[route]}>
-      <AppRoutes />
+      <AuthContext.Provider value={{ user: null, loading: false }}>
+        <AppRoutes />
+      </AuthContext.Provider>
     </MemoryRouter>,
   );
   assert.ok(html.includes(content), route);
   assert.ok(html.includes('href="/guide"'));
   assert.ok(html.includes('href="/news"'));
 }
+const profileHtml = renderToString(
+  <MemoryRouter initialEntries={["/profile"]}>
+    <AuthContext.Provider
+      value={{
+        user: {
+          username: "player1",
+          fullName: "Người chơi",
+          email: "player@example.com",
+        },
+        loading: false,
+      }}
+    >
+      <AppRoutes />
+    </AuthContext.Provider>
+  </MemoryRouter>,
+);
+assert.ok(profileHtml.includes("Hồ sơ của tôi"));
+assert.ok(profileHtml.includes("Xác nhận mật khẩu mới"));
+assert.ok(profileHtml.includes("player@example.com"));
 assert.equal(new Set(articles.map((a) => a.slug)).size, articles.length);
 for (const article of articles) {
   assert.equal(getArticle(article.slug), article);
