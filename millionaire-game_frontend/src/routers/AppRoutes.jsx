@@ -8,6 +8,8 @@ import LoginPage from "../pages/auth/LoginPage.jsx";
 import RegisterPage from "../pages/auth/RegisterPage.jsx";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage.jsx";
+import ProfilePage from "../pages/player/ProfilePage.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
 export default function AppRoutes() {
   return (
     <Routes>
@@ -17,6 +19,14 @@ export default function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/news" element={<NewsPage />} />
       <Route path="/news/:slug" element={<ArticlePage />} />
       <Route path="*" element={<NotFoundPage />} />
