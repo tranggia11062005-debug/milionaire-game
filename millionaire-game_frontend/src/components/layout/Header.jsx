@@ -17,6 +17,9 @@ export default function Header() {
         {user ? (
           <>
             <NavLink to="/profile">{user.fullName}</NavLink>
+            {user.role === "ADMIN" && (
+              <NavLink to="/admin/users">Quản trị</NavLink>
+            )}
             <button
               className="btn outline small"
               onClick={async () => {

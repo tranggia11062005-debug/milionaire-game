@@ -1,0 +1,47 @@
+.user-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.user-filters select {
+  width: 100%;
+}
+
+.user-edit,
+.user-results {
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.user-edit h2 {
+  margin: 0;
+}
+
+.user-table {
+  overflow-x: auto;
+}
+
+.user-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.user-table :is(th, td) {
+  border-bottom: 1px solid #ffffff24;
+  padding: 12px;
+  text-align: left;
+}
+
+.user-table small {
+  display: block;
+}
+
+.user-results .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
