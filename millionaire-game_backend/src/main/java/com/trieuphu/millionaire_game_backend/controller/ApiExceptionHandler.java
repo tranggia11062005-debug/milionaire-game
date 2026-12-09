@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -21,6 +22,11 @@ public class ApiExceptionHandler {
         var field = exception.getBindingResult().getFieldError();
         String message = field == null ? "Dữ liệu không hợp lệ." : "Trường " + field.getField() + " không hợp lệ.";
         return ResponseEntity.badRequest().body(Map.of("message", message));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<Map<String, String>> handleInvalidParameter(MethodArgumentTypeMismatchException exception) {
+        return ResponseEntity.badRequest().body(Map.of("message", "Tham số " + exception.getName() + " không hợp lệ."));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

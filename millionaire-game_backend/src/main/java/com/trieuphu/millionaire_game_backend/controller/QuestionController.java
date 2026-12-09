@@ -1,6 +1,7 @@
 package com.trieuphu.millionaire_game_backend.controller;
 
 import com.trieuphu.millionaire_game_backend.dto.request.QuestionRequest;
+import com.trieuphu.millionaire_game_backend.dto.response.AnswerResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.DifficultyResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.PageResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.QuestionResponse;
@@ -8,6 +9,7 @@ import com.trieuphu.millionaire_game_backend.service.QuestionService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -32,6 +34,23 @@ public class QuestionController {
     @GetMapping("/questions/{id}")
     Result<QuestionResponse> get(@PathVariable("id") Long id) {
         return new Result<>(true, "Đã lấy câu hỏi.", questions.get(id));
+    }
+
+    @GetMapping("/questions/{id}/answers")
+    Result<List<AnswerResponse>> answers(@PathVariable("id") Long id) {
+        return new Result<>(true, "Đã lấy đáp án.", questions.answers(id));
+    }
+
+    @GetMapping("/questions/by-level/{level}")
+    Result<?> byLevel(@PathVariable("level") int level,
+                      @RequestParam(name = "sessionId", required = false) Long sessionId,
+                      Authentication authentication) {
+        boolean admin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        if (admin) {
+            return new Result<>(true, "Đã lấy câu hỏi theo cấp độ.", questions.previewLevel(level));
+        }
+        return new Result<>(true, "Đã lấy câu hỏi hiện tại.", questions.currentQuestion(sessionId, level));
     }
 
     @PostMapping("/questions")

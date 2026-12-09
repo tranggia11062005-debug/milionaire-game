@@ -11,6 +11,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface QuestionRepository
     extends JpaRepository<Question, Long>, JpaSpecificationExecutor<Question> {
+    Optional<Question> findByQuestionIdAndActiveTrue(Long id);
+
+    Optional<Question> findFirstByActiveTrueAndDifficultyLevelNameOrderByQuestionIdAsc(String levelName);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select q from Question q where q.questionId = :id and q.active = true")
     Optional<Question> lockActiveById(@Param("id") Long id);
