@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import AppRoutes from "../src/routers/AppRoutes.jsx";
 import { AuthContext } from "../src/context/auth.js";
+import UserTable from "../src/components/admin/users/UserTable.jsx";
 import { articles, filterArticles, getArticle } from "../src/data/articles.js";
 import { prizes } from "../src/data/gameGuide.js";
 const cases = [
@@ -44,6 +45,36 @@ const profileHtml = renderToString(
 assert.ok(profileHtml.includes("Hồ sơ của tôi"));
 assert.ok(profileHtml.includes("Xác nhận mật khẩu mới"));
 assert.ok(profileHtml.includes("player@example.com"));
+
+const admin = { userId: 1, fullName: "Quản trị viên", role: "ADMIN" };
+const player = { userId: 2, fullName: "Người chơi", role: "PLAYER" };
+function renderAdminRoute(user) {
+  return renderToString(
+    <MemoryRouter initialEntries={["/admin/users"]}>
+      <AuthContext.Provider value={{ user, loading: false }}>
+        <AppRoutes />
+      </AuthContext.Provider>
+    </MemoryRouter>,
+  );
+}
+assert.ok(renderAdminRoute(admin).includes("Quản lý người dùng"));
+assert.equal(renderAdminRoute(player), "");
+assert.equal(renderAdminRoute(null), "");
+
+const usersHtml = renderToString(
+  <UserTable
+    data={{
+      users: [
+        { ...admin, username: "admin", status: true },
+        { ...player, username: "player", status: false },
+      ],
+      page: 0,
+      totalPages: 2,
+    }}
+  />,
+);
+assert.ok(usersHtml.replaceAll("<!-- -->", "").includes("Trang 1 / 2"));
+assert.equal((usersHtml.match(/button[^>]*>Mở khóa<\/button>/g) ?? []).length, 1);
 assert.equal(new Set(articles.map((a) => a.slug)).size, articles.length);
 for (const article of articles) {
   assert.equal(getArticle(article.slug), article);
@@ -66,5 +97,5 @@ assert.equal(prizes[4], 3000000);
 assert.equal(prizes[9], 30000000);
 assert.equal(prizes[14], 250000000);
 console.log(
-  "PASS: 6 public routes, article data/search/categories and 15 prize levels.",
+  "PASS: public routes, profile, admin access, user table and data.",
 );

@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "../pages/public/HomePage.jsx";
 import GuidePage from "../pages/public/GuidePage.jsx";
 import NewsPage from "../pages/public/NewsPage.jsx";
@@ -9,6 +9,7 @@ import RegisterPage from "../pages/auth/RegisterPage.jsx";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage.jsx";
 import ProfilePage from "../pages/player/ProfilePage.jsx";
+import UsersPage from "../pages/admin/UsersPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 export default function AppRoutes() {
   return (
@@ -24,6 +25,15 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedRoute admin>
+            <UsersPage />
           </ProtectedRoute>
         }
       />

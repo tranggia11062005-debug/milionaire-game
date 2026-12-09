@@ -20,8 +20,12 @@ export default function LoginPage() {
     setSuccess("");
     setBusy(true);
     try {
-      await login(values);
-      go("/profile", { replace: true });
+      const user = await login(values);
+      const destination =
+        user.role === "ADMIN" && state?.from !== "/profile"
+          ? "/admin/users"
+          : "/profile";
+      go(destination, { replace: true });
     } catch (e) {
       setError(message(e));
     } finally {
