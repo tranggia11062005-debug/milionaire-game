@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Layout from "../../components/layout/Layout.jsx";
+import AdminNavigation from "../../components/layout/AdminNavigation.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
 import Field from "../../components/common/Field.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
@@ -84,6 +85,7 @@ export default function UsersPage() {
   return (
     <Layout>
       <PageHeading title="Quản lý người dùng" />
+      <AdminNavigation />
       {edit && (
         <UserEditForm
           edit={edit}
