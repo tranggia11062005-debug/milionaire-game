@@ -11,6 +11,7 @@ import ResetPasswordPage from "../pages/auth/ResetPasswordPage.jsx";
 import ProfilePage from "../pages/player/ProfilePage.jsx";
 import UsersPage from "../pages/admin/UsersPage.jsx";
 import QuestionsPage from "../pages/admin/QuestionsPage.jsx";
+import PrizesPage from "../pages/admin/PrizesPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 export default function AppRoutes() {
   return (
@@ -30,6 +31,14 @@ export default function AppRoutes() {
         }
       />
       <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+      <Route
+        path="/admin/prizes"
+        element={
+          <ProtectedRoute admin>
+            <PrizesPage />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/admin/questions"
         element={

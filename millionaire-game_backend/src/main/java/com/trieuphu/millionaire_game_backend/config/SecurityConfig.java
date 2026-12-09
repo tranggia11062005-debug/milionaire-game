@@ -47,17 +47,19 @@ public class SecurityConfig {
                 .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/prizes").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/profile").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/users/profile").authenticated()
                         .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/questions", "/api/questions/**", "/api/difficulties").hasRole("ADMIN")
+                        .requestMatchers("/api/prizes", "/api/prizes/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors.accessDeniedHandler((request, response, exception) -> {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                     writeMessage(response, "Bạn không có quyền thực hiện thao tác này.");
                 }))
                 .oauth2ResourceServer(oauth -> oauth
-                        .bearerTokenResolver(request -> isPublicAuthRequest(request.getMethod(), request.getServletPath())
+                        .bearerTokenResolver(request -> isPublicRequest(request.getMethod(), request.getServletPath())
                                 ? null : resolver.resolve(request))
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(token -> authenticateSession(token, tokens)))
                         .authenticationEntryPoint((request, response, exception) -> {
@@ -109,7 +111,10 @@ public class SecurityConfig {
         };
     }
 
-    private static boolean isPublicAuthRequest(String method, String path) {
+    private static boolean isPublicRequest(String method, String path) {
+        if ("GET".equals(method)) {
+            return "/api/prizes".equals(path);
+        }
         return "POST".equals(method) && ("/api/auth/register".equals(path) || "/api/auth/login".equals(path));
     }
 

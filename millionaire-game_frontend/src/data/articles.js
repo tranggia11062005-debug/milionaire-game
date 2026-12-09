@@ -26,7 +26,7 @@ export const articles = [
         heading: "Tiến đến câu hỏi cuối",
         paragraphs: [
           "Năm câu cuối đòi hỏi sự cẩn trọng. Bạn có thể chọn dừng để giữ số tiền hiện tại thay vì quyết định vội vàng.",
-          "Trả lời đúng câu 15 hoàn thành hành trình với phần thưởng cao nhất của trò chơi: 250 triệu đồng.",
+          "Trả lời đúng câu 15 hoàn thành hành trình và nhận tiền thưởng của mốc cuối cùng.",
         ],
       },
     ],

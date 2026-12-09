@@ -1,0 +1,16 @@
+.prize-table {
+  margin-top: 20px;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.prize-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prize-table :is(th, td) {
+  border-bottom: 1px solid #ffffff24;
+  padding: 12px;
+  text-align: left;
+}

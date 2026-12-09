@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
+import { formatMoney } from "../../data/gameGuide.js";
+import { usePrizeLadder } from "../../hooks/usePrizeLadder.js";
+
 export default function HomeHero() {
+  const prizes = usePrizeLadder();
+  const highestPrize = Math.max(...prizes.map(({ money }) => money));
   return (
     <section className="hero">
       <div>
@@ -12,7 +17,7 @@ export default function HomeHero() {
         <p>
           Thử thách kiến thức, chinh phục từng cột mốc
           <br />
-          và tiến đến phần thưởng 250 triệu đồng.
+          và tiến đến câu hỏi cuối cùng.
         </p>
         <div className="actions">
           <button
@@ -38,7 +43,7 @@ export default function HomeHero() {
           <br />
           PHÚ
         </div>
-        <strong>250.000.000 đ</strong>
+        <strong>{formatMoney(highestPrize)}</strong>
         <small>PHẦN THƯỞNG CAO NHẤT</small>
       </div>
     </section>

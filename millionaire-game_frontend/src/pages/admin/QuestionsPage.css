@@ -28,36 +28,12 @@
   text-align: left;
 }
 
-.question-results .pagination,
-.admin-dialog-heading {
+.question-results .pagination {
   display: flex;
   align-items: center;
   gap: 14px;
-}
-
-.question-results .pagination {
   justify-content: center;
   margin-top: 16px;
-}
-
-.admin-dialog {
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100dvh - 40px);
-  padding: 24px;
-  color: inherit;
-}
-
-.admin-dialog::backdrop {
-  background: #000a;
-}
-
-.admin-dialog-heading {
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.admin-dialog-heading h2 {
-  margin: 0;
 }
 
 .answer-edit {

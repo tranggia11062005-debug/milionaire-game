@@ -62,6 +62,8 @@ assert.equal(renderAdminRoute(player), "");
 assert.equal(renderAdminRoute(null), "");
 assert.ok(renderAdminRoute(admin, "/admin/questions").includes("Quản lý câu hỏi"));
 assert.equal(renderAdminRoute(player, "/admin/questions"), "");
+assert.ok(renderAdminRoute(admin, "/admin/prizes").includes("Quản lý mốc tiền thưởng"));
+assert.equal(renderAdminRoute(player, "/admin/prizes"), "");
 
 const usersHtml = renderToString(
   <UserTable
