@@ -48,9 +48,9 @@ assert.ok(profileHtml.includes("player@example.com"));
 
 const admin = { userId: 1, fullName: "Quản trị viên", role: "ADMIN" };
 const player = { userId: 2, fullName: "Người chơi", role: "PLAYER" };
-function renderAdminRoute(user) {
+function renderAdminRoute(user, path = "/admin/users") {
   return renderToString(
-    <MemoryRouter initialEntries={["/admin/users"]}>
+    <MemoryRouter initialEntries={[path]}>
       <AuthContext.Provider value={{ user, loading: false }}>
         <AppRoutes />
       </AuthContext.Provider>
@@ -60,6 +60,8 @@ function renderAdminRoute(user) {
 assert.ok(renderAdminRoute(admin).includes("Quản lý người dùng"));
 assert.equal(renderAdminRoute(player), "");
 assert.equal(renderAdminRoute(null), "");
+assert.ok(renderAdminRoute(admin, "/admin/questions").includes("Quản lý câu hỏi"));
+assert.equal(renderAdminRoute(player, "/admin/questions"), "");
 
 const usersHtml = renderToString(
   <UserTable
