@@ -9,6 +9,9 @@ import RegisterPage from "../pages/auth/RegisterPage.jsx";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage.jsx";
 import ProfilePage from "../pages/player/ProfilePage.jsx";
+import LobbyPage from "../pages/player/LobbyPage.jsx";
+import GamePage from "../pages/player/GamePage.jsx";
+import ResultPage from "../pages/player/ResultPage.jsx";
 import UsersPage from "../pages/admin/UsersPage.jsx";
 import QuestionsPage from "../pages/admin/QuestionsPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -28,6 +31,18 @@ export default function AppRoutes() {
             <ProfilePage />
           </ProtectedRoute>
         }
+      />
+      <Route
+        path="/lobby"
+        element={<ProtectedRoute player><LobbyPage /></ProtectedRoute>}
+      />
+      <Route
+        path="/play/:id"
+        element={<ProtectedRoute player><GamePage /></ProtectedRoute>}
+      />
+      <Route
+        path="/result/:id"
+        element={<ProtectedRoute player><ResultPage /></ProtectedRoute>}
       />
       <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
       <Route

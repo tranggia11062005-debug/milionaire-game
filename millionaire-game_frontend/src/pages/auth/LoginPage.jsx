@@ -21,10 +21,14 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const user = await login(values);
+      const playPath = state?.from === "/lobby" ||
+        /^\/(play|result)\/[1-9]\d*$/.test(state?.from ?? "");
       const destination =
         user.role === "ADMIN" && state?.from !== "/profile"
           ? "/admin/users"
-          : "/profile";
+          : user.role === "PLAYER" && playPath
+            ? state.from
+            : "/profile";
       go(destination, { replace: true });
     } catch (e) {
       setError(message(e));

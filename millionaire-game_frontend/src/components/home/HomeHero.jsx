@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-export default function HomeHero() {
+export default function HomeHero({ user }) {
+  const isAdmin = user?.role === "ADMIN";
   return (
     <section className="hero">
       <div>
@@ -15,22 +16,14 @@ export default function HomeHero() {
           và tiến đến phần thưởng 250 triệu đồng.
         </p>
         <div className="actions">
-          <button
-            className="btn"
-            type="button"
-            disabled
-            title="Chế độ chơi sắp ra mắt"
-          >
-            CHƠI NGAY
-          </button>
+          <Link className="btn" to={isAdmin ? "/admin/users" : "/lobby"}>
+            {isAdmin ? "VÀO QUẢN TRỊ" : "CHƠI NGAY"}
+          </Link>
           <Link className="btn outline" to="/guide">
             Tìm hiểu luật chơi
           </Link>
         </div>
-        <small>15 câu hỏi • 4 quyền trợ giúp • 3 mốc quan trọng</small>
-        <p className="coming-soon">
-          Chế độ chơi sắp ra mắt. Khám phá luật chơi để sẵn sàng nhé!
-        </p>
+        <small>15 câu hỏi • Mốc an toàn ở câu 5 và câu 10</small>
       </div>
       <div className="panel hero-award">
         <div className="hero-seal">

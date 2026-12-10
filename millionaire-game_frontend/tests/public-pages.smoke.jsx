@@ -62,6 +62,16 @@ assert.equal(renderAdminRoute(player), "");
 assert.equal(renderAdminRoute(null), "");
 assert.ok(renderAdminRoute(admin, "/admin/questions").includes("Quản lý câu hỏi"));
 assert.equal(renderAdminRoute(player, "/admin/questions"), "");
+for (const [route, heading] of [
+  ["/lobby", "Sảnh chơi"],
+  ["/play/1", "Phiên chơi"],
+  ["/result/1", "Kết quả ván chơi"],
+]) {
+  assert.ok(renderAdminRoute(player, route).includes(heading));
+  assert.equal(renderAdminRoute(admin, route), "");
+  assert.equal(renderAdminRoute(null, route), "");
+}
+assert.ok(renderAdminRoute(null, "/").includes('href="/lobby"'));
 
 const usersHtml = renderToString(
   <UserTable
