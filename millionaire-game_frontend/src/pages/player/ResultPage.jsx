@@ -1,0 +1,55 @@
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import Loading from "../../components/common/Loading.jsx";
+import Notice from "../../components/common/Notice.jsx";
+import PageHeading from "../../components/common/PageHeading.jsx";
+import Layout from "../../components/layout/Layout.jsx";
+import { money } from "../../lib/api.js";
+import { useLoad } from "../../lib/useLoad.js";
+import "./Gameplay.css";
+
+const reasons = {
+  COMPLETED: "Hoàn thành 15 câu hỏi",
+  TIMEOUT: "Hết thời gian trả lời",
+  WRONG_ANSWER: "Trả lời sai",
+  PLAYER_STOP: "Dừng chơi",
+};
+
+function GameResult({ id }) {
+  const { state } = useLocation();
+  const { data, error, loading } = useLoad("/game-sessions/" + id + "/result");
+  const session = data?.data;
+
+  return (
+    <Layout>
+      <PageHeading title="Kết quả ván chơi" />
+      <Notice>{error}</Notice>
+      {loading && <Loading />}
+      {session && (
+        <section className="panel play-summary">
+          <h2>{reasons[session.endReason] ?? "Ván chơi đã kết thúc"}</h2>
+          <dl className="play-stats">
+            <div>
+              <dt>Tiền thưởng</dt>
+              <dd>{money(session.totalMoney)}</dd>
+            </div>
+            <div>
+              <dt>Số câu trả lời đúng</dt>
+              <dd>{session.correctCount} / 15</dd>
+            </div>
+          </dl>
+          {session.endReason === "WRONG_ANSWER" && state?.explanation && (
+            <p>{state.explanation}</p>
+          )}
+          <Link className="btn" to="/lobby">Về sảnh</Link>
+        </section>
+      )}
+      {error && <Link className="btn outline" to="/lobby">Về sảnh</Link>}
+    </Layout>
+  );
+}
+
+export default function ResultPage() {
+  const { id } = useParams();
+  if (!/^[1-9]\d*$/.test(id ?? "")) return <Navigate to="/lobby" replace />;
+  return <GameResult id={id} />;
+}
