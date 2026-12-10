@@ -55,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/game-sessions").hasRole("PLAYER")
                         .requestMatchers(HttpMethod.GET, "/api/prizes", "/api/prizes/**").authenticated()
                         .requestMatchers("/api/prizes", "/api/prizes/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/game-history").hasRole("PLAYER")
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors.accessDeniedHandler((request, response, exception) -> {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
