@@ -19,8 +19,7 @@ import tools.jackson.databind.ObjectMapper;
 @Transactional(noRollbackFor = GameSessionServiceImpl.TimeExpired.class)
 public class GameSessionServiceImpl implements GameSessionService {
     private static final List<String> DIFFICULTIES = List.of("Dễ", "Trung bình", "Khó");
-    private static final long[] DEFAULT_PRIZES = {200000,500000,1000000,2000000,3000000,6000000,
-            10000000,14000000,22000000,30000000,40000000,60000000,85000000,150000000,250000000};
+    private final PrizeService prizes;
     private final GameSessionRepository sessions;
     private final UserRepository users;
     private final AnswerRepository answers;
@@ -29,13 +28,14 @@ public class GameSessionServiceImpl implements GameSessionService {
     private final ObjectMapper json;
 
     public GameSessionServiceImpl(GameSessionRepository sessions, UserRepository users, AnswerRepository answers,
-                                 CurrentUser actor, EntityManager db, ObjectMapper json) {
+                                 CurrentUser actor, EntityManager db, ObjectMapper json, PrizeService prizes) {
         this.sessions = sessions;
         this.users = users;
         this.answers = answers;
         this.actor = actor;
         this.db = db;
         this.json = json;
+        this.prizes = prizes;
     }
 
     @Override
@@ -45,6 +45,10 @@ public class GameSessionServiceImpl implements GameSessionService {
         sessions.findFirstByUserUserIdAndStatusOrderBySessionIdDesc(player.userId, "IN_PROGRESS").ifPresent(previous -> {
             if (!expire(previous)) throw ApiException.conflict("Bạn đang có một phiên chơi.");
         });
+        var ladder = prizes.list();
+        if (ladder.size() != 15) {
+            throw ApiException.conflict("Cần cấu hình đủ 15 mốc tiền thưởng để bắt đầu phiên chơi.");
+        }
         GameSession session = new GameSession();
         session.user = player;
         sessions.save(session);
@@ -57,19 +61,22 @@ public class GameSessionServiceImpl implements GameSessionService {
                     order by function('rand')
                     """, Question.class).setParameter("difficulty", difficulty).setMaxResults(5).getResultList();
             if (selected.size() != 5) throw ApiException.conflict("Cần ít nhất 5 câu hỏi hợp lệ ở mức " + difficulty + ".");
-            for (Question q : selected) snapshot(session, level++, q);
+            for (Question q : selected) {
+                snapshot(session, level, q, ladder.get(level - 1).money());
+                level++;
+            }
         }
         session.questionStartedAt = Instant.now();
         return ApiMapper.session(session);
     }
 
-    private void snapshot(GameSession session, int level, Question q) {
+    private void snapshot(GameSession session, int level, Question q, long prizeMoney) {
         var options = answers.findByQuestionQuestionIdAndActiveTrueOrderByAnswerId(q.questionId).stream()
                 .map(a -> new AnswerResponse(a.answerId, a.answerText, a.isCorrect)).toList();
         if (options.size() < 2 || options.size() > 4 || options.stream().filter(AnswerResponse::isCorrect).count() != 1) {
             throw ApiException.conflict("Đáp án vừa thay đổi. Vui lòng bắt đầu lại phiên chơi.");
         }
-        var prize = db.find(Prize.class, level);
+
         var item = new SessionQuestion();
         item.session = session;
         item.question = q;
@@ -77,7 +84,7 @@ public class GameSessionServiceImpl implements GameSessionService {
         item.contentSnapshot = q.content;
         item.explanationSnapshot = q.explanation;
         item.answersSnapshot = json.writeValueAsString(options);
-        item.prizeMoney = prize == null ? DEFAULT_PRIZES[level - 1] : prize.money;
+        item.prizeMoney = prizeMoney;
         db.persist(item);
     }
 

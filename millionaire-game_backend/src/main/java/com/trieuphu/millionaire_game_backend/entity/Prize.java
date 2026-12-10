@@ -10,4 +10,7 @@ public class Prize {
 
     @Column(nullable = false)
     public long money;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    public boolean deleted;
 }
