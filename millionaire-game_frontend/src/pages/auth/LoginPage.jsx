@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { message } from "../../lib/api";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/auth";
 import AuthLayout from "../../components/layout/AuthLayout";
 import LoginForm from "../../components/auth/LoginForm";
 export default function LoginPage() {
   const { login } = useAuth();
   const go = useNavigate();
+  const { state } = useLocation();
   const [values, setValues] = useState({ remember: false });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(
+    state?.passwordChanged ? "Đã đổi mật khẩu. Hãy đăng nhập lại." : "",
+  );
   const [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault();
@@ -17,8 +20,12 @@ export default function LoginPage() {
     setSuccess("");
     setBusy(true);
     try {
-      const u = await login(values);
-      go(u.role === "ADMIN" ? "/admin" : "/lobby");
+      const user = await login(values);
+      const destination =
+        user.role === "ADMIN" && state?.from !== "/profile"
+          ? "/admin/users"
+          : "/profile";
+      go(destination, { replace: true });
     } catch (e) {
       setError(message(e));
     } finally {

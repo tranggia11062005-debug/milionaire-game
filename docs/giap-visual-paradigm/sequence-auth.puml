@@ -1,0 +1,46 @@
+@startuml
+title Sequence — Đăng ký và xác thực OTP
+autonumber
+actor "Người dùng" as User
+boundary "Web UI" as UI
+control "AuthController" as Auth
+control "AuthService" as Service
+database "User/OTP Store" as DB
+participant "Email/SMS Gateway" as Gateway
+User -> UI: Nhập thông tin đăng ký
+UI -> Auth: POST /api/auth/register
+Auth -> Service: register(request)
+Service -> Service: Validate input và password policy
+Service -> DB: Kiểm tra email/điện thoại trùng
+DB --> Service: Kết quả truy vấn
+alt Không hợp lệ hoặc bị trùng
+  Service --> Auth: Validation/conflict error
+  Auth --> UI: 400/409 + lỗi theo trường
+  UI --> User: Hiển thị lỗi
+else Hợp lệ
+  Service -> Service: Hash mật khẩu
+  Service -> DB: Tạo user PENDING_VERIFICATION
+  Service -> DB: Lưu OTP hash, hạn dùng, attempt count
+  Service -> Gateway: Gửi OTP
+  Gateway --> Service: Kết quả gửi
+  Service --> Auth: Registration pending verification
+  Auth --> UI: 202 Accepted
+  UI --> User: Yêu cầu nhập OTP
+  User -> UI: Nhập OTP
+  UI -> Auth: POST /api/auth/verify-otp
+  Auth -> Service: verifyOtp(contact, code)
+  Service -> DB: Đọc OTP và trạng thái user
+  DB --> Service: OTP/user
+  alt OTP hợp lệ, chưa dùng, còn hạn và còn lượt
+    Service -> DB: Đánh dấu OTP đã dùng; kích hoạt user
+    Service --> Auth: Verification successful
+    Auth --> UI: 200 OK
+    UI --> User: Tài khoản đã xác thực
+  else OTP sai/hết hạn/hết lượt
+    Service -> DB: Tăng attempt hoặc vô hiệu OTP
+    Service --> Auth: Verification rejected
+    Auth --> UI: 400/429
+    UI --> User: Báo lỗi hoặc hướng dẫn gửi lại
+  end
+end
+@enduml

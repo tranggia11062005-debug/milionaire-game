@@ -14,12 +14,12 @@ export default function Header() {
           Trang chủ
         </NavLink>
         <NavLink to="/guide">Hướng dẫn</NavLink>
-        <NavLink to="/rankings">Bảng xếp hạng</NavLink>
         {user ? (
           <>
-            <NavLink to="/history">Lịch sử</NavLink>
             <NavLink to="/profile">{user.fullName}</NavLink>
-            {user.role === "ADMIN" && <NavLink to="/admin">Quản trị</NavLink>}
+            {user.role === "ADMIN" && (
+              <NavLink to="/admin/users">Quản trị</NavLink>
+            )}
             <button
               className="btn outline small"
               onClick={async () => {

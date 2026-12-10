@@ -1,0 +1,53 @@
+@startuml
+title Activity — Đăng ký, đăng nhập, OTP và khôi phục mật khẩu
+skinparam shadowing false
+start
+:Người dùng mở trang xác thực;
+if (Chọn chức năng?) then (Đăng ký)
+  :Nhập thông tin đăng ký;
+  :Kiểm tra định dạng, chính sách mật khẩu và liên hệ trùng;
+  if (Dữ liệu hợp lệ?) then (Có)
+    :Tạo tài khoản Chưa xác thực;
+    :Sinh OTP, lưu hạn dùng và số lần thử;
+    :Gửi OTP tới kênh liên hệ;
+    :Người dùng nhập OTP;
+    :Xác minh OTP;
+    if (OTP đúng, chưa dùng và còn hạn?) then (Có)
+      :Xác thực liên hệ và kích hoạt tài khoản;
+      :Thông báo đăng ký thành công;
+    else (Không)
+      :Báo OTP sai/hết hạn; cho gửi lại nếu còn giới hạn;
+    endif
+  else (Không)
+    :Hiển thị lỗi nhập liệu hoặc liên hệ đã tồn tại;
+  endif
+elseif (Đăng nhập)
+  :Nhập email/số điện thoại và mật khẩu;
+  :Kiểm tra tài khoản, trạng thái và password hash;
+  if (Hoạt động, đã xác thực và mật khẩu đúng?) then (Có)
+    :Tạo phiên đăng nhập;
+    :Chuyển tới trang theo vai trò;
+  else (Không)
+    :Từ chối đăng nhập và hiển thị lỗi an toàn;
+  endif
+elseif (Quên mật khẩu)
+  :Nhập email/số điện thoại;
+  :Trả thông báo chung, không tiết lộ tài khoản có tồn tại;
+  if (Tài khoản đủ điều kiện?) then (Có)
+    :Sinh OTP khôi phục và gửi OTP;
+  endif
+  :Nhập OTP và mật khẩu mới;
+  :Kiểm tra OTP, hạn dùng, giới hạn thử và chính sách mật khẩu;
+  if (Yêu cầu hợp lệ?) then (Có)
+    :Lưu password hash mới;
+    :Đánh dấu OTP đã dùng và thu hồi các phiên;
+    :Thông báo đặt lại thành công;
+  else (Không)
+    :Hiển thị lỗi; cho thử lại nếu còn giới hạn;
+  endif
+else (Đăng xuất)
+  :Thu hồi phiên hiện tại;
+  :Chuyển về trang chưa đăng nhập;
+endif
+stop
+@enduml

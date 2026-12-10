@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "../pages/public/HomePage.jsx";
 import GuidePage from "../pages/public/GuidePage.jsx";
 import NewsPage from "../pages/public/NewsPage.jsx";
@@ -8,6 +8,11 @@ import LoginPage from "../pages/auth/LoginPage.jsx";
 import RegisterPage from "../pages/auth/RegisterPage.jsx";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage.jsx";
+import ProfilePage from "../pages/player/ProfilePage.jsx";
+import UsersPage from "../pages/admin/UsersPage.jsx";
+import QuestionsPage from "../pages/admin/QuestionsPage.jsx";
+import PrizesPage from "../pages/admin/PrizesPage.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
 export default function AppRoutes() {
   return (
     <Routes>
@@ -17,6 +22,39 @@ export default function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+      <Route
+        path="/admin/prizes"
+        element={
+          <ProtectedRoute admin>
+            <PrizesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/questions"
+        element={
+          <ProtectedRoute admin>
+            <QuestionsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedRoute admin>
+            <UsersPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/news" element={<NewsPage />} />
       <Route path="/news/:slug" element={<ArticlePage />} />
       <Route path="*" element={<NotFoundPage />} />

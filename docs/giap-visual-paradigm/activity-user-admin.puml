@@ -1,0 +1,48 @@
+@startuml
+title Activity — Quản trị tài khoản người dùng
+skinparam shadowing false
+start
+:Admin mở màn hình quản lý người dùng;
+:Kiểm tra phiên đăng nhập và quyền Admin;
+if (Có quyền?) then (Có)
+  :Hiển thị danh sách, tìm kiếm và bộ lọc;
+  if (Thao tác?) then (Tạo)
+    :Nhập thông tin người dùng;
+    :Kiểm tra dữ liệu và liên hệ trùng;
+    if (Hợp lệ?) then (Có)
+      :Tạo tài khoản;
+      :Ghi audit log và cập nhật danh sách;
+    else (Không)
+      :Hiển thị lỗi theo trường;
+    endif
+  elseif (Cập nhật)
+    :Chọn người dùng và sửa thông tin;
+    :Kiểm tra quyền, dữ liệu và liên hệ trùng;
+    if (Hợp lệ?) then (Có)
+      :Lưu thay đổi;
+      :Ghi audit log và cập nhật danh sách;
+    else (Không)
+      :Hiển thị lỗi;
+    endif
+  elseif (Khóa/Mở khóa)
+    :Chọn người dùng và trạng thái mới;
+    :Cập nhật trạng thái tài khoản;
+    if (Khóa?) then (Có)
+      :Thu hồi các phiên đang hoạt động;
+    endif
+    :Ghi audit log và cập nhật danh sách;
+  else (Xóa)
+    :Chọn người dùng và xác nhận;
+    if (Đã xác nhận?) then (Có)
+      :Đánh dấu xóa mềm;
+      :Thu hồi các phiên đang hoạt động;
+      :Ghi audit log và cập nhật danh sách;
+    else (Không)
+      :Hủy thao tác;
+    endif
+  endif
+else (Không)
+  :Từ chối truy cập và ghi nhận truy cập bị từ chối;
+endif
+stop
+@enduml

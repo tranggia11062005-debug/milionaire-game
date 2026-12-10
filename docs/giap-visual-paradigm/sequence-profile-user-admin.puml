@@ -1,0 +1,79 @@
+@startuml
+title Sequence — Hồ sơ và quản trị người dùng
+autonumber
+actor "Người dùng" as User
+actor "Admin" as Admin
+boundary "Web UI" as UI
+control "UserController" as Controller
+control "UserService" as Service
+database "User Store" as DB
+database "Audit Log" as Audit
+group Cập nhật hồ sơ cá nhân
+  User -> UI: Sửa thông tin cá nhân
+  UI -> Controller: PUT /api/users/me
+  Controller -> Service: updateOwnProfile(userId, request)
+  Service -> DB: Đọc user hiện tại
+  DB --> Service: User
+  Service -> Service: Chỉ cho sửa trường hồ sơ; kiểm tra dữ liệu và trùng liên hệ
+  alt Hợp lệ
+    Service -> DB: Lưu hồ sơ
+    Service --> Controller: Updated profile
+    Controller --> UI: 200 + hồ sơ mới
+    UI --> User: Hiển thị thông tin đã cập nhật
+  else Không hợp lệ
+    Service --> Controller: Validation/conflict error
+    Controller --> UI: 400/409
+    UI --> User: Hiển thị lỗi
+  end
+end
+group Admin tạo/cập nhật và xem danh sách
+  Admin -> UI: Mở danh sách hoặc gửi form tạo/sửa
+  UI -> Controller: GET/POST/PUT /api/admin/users
+  Controller -> Service: list/create/update + principal
+  Service -> Service: Kiểm tra quyền Admin
+  alt Không có quyền
+    Service --> Controller: Forbidden
+    Controller --> UI: 403 Forbidden
+  else Có quyền
+    opt Tạo hoặc cập nhật
+      Service -> DB: Kiểm tra identifier trùng
+      DB --> Service: Kết quả
+      alt Hợp lệ
+        Service -> DB: Tạo/cập nhật user
+        Service -> Audit: Ghi actor, hành động, đối tượng và thời điểm
+        Service --> Controller: User result
+        Controller --> UI: 200/201 + dữ liệu cần thiết
+      else Trùng hoặc dữ liệu lỗi
+        Service --> Controller: Validation/conflict error
+        Controller --> UI: 400/409
+      end
+    end
+    opt Liệt kê người dùng
+      Service -> DB: Lấy danh sách phân trang/lọc
+      DB --> Service: Trang kết quả
+      Service --> Controller: User summaries
+      Controller --> UI: 200 + danh sách
+    end
+  end
+end
+group Admin khóa, mở khóa hoặc xóa mềm
+  Admin -> UI: Chọn trạng thái khóa/mở khóa
+  UI -> Controller: PATCH /api/admin/users/{id}/status
+  Controller -> Service: setStatus(id, status, principal)
+  Service -> Service: Kiểm tra quyền Admin và trạng thái hợp lệ
+  Service -> DB: Cập nhật trạng thái; thu hồi phiên nếu khóa
+  Service -> Audit: Ghi hành động quản trị
+  Service --> Controller: Updated status
+  Controller --> UI: 200 + trạng thái mới
+  UI --> Admin: Cập nhật dòng người dùng
+  Admin -> UI: Chọn xóa và xác nhận
+  UI -> Controller: DELETE /api/admin/users/{id}
+  Controller -> Service: softDelete(id, principal)
+  Service -> Service: Kiểm tra quyền và chính sách giữ lịch sử
+  Service -> DB: Đánh dấu xóa mềm; thu hồi session
+  Service -> Audit: Ghi hành động xóa mềm
+  Service --> Controller: Deleted
+  Controller --> UI: 204 No Content
+  UI --> Admin: Ẩn người dùng khỏi danh sách mặc định
+end
+@enduml
