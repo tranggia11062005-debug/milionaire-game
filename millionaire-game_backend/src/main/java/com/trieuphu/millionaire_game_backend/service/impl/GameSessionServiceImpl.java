@@ -189,7 +189,7 @@ public class GameSessionServiceImpl implements GameSessionService {
     }
 
     private List<AnswerResponse> options(SessionQuestion q) {
-        return Arrays.asList(json.readValue(q.answersSnapshot, AnswerResponse[].class));
+        return Arrays.asList(json.readValue(q.playableAnswers(), AnswerResponse[].class));
     }
 
     private PlayerQuestionResponse playerView(SessionQuestion q) {

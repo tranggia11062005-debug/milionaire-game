@@ -28,6 +28,13 @@ public class SessionQuestion {
     public String answersSnapshot;
 
     @Column(columnDefinition = "TEXT")
+    public String remainingAnswersSnapshot;
+
+    public String playableAnswers() {
+        return remainingAnswersSnapshot == null ? answersSnapshot : remainingAnswersSnapshot;
+    }
+
+    @Column(columnDefinition = "TEXT")
     public String explanationSnapshot;
 
     @Column(nullable = false)

@@ -101,7 +101,7 @@ public class QuestionServiceImpl implements QuestionService {
         var question = sessionQuestions.findCurrent(sessionId, currentUser.id(), level)
                 .orElseThrow(ApiException::missing);
         return new PlayerQuestionResponse(question.question.questionId, level, question.contentSnapshot,
-                readChoices(question.answersSnapshot));
+                readChoices(question.playableAnswers()));
     }
 
     @Override
