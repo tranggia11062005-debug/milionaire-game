@@ -5,14 +5,17 @@ import Loading from "../../components/common/Loading.jsx";
 import Modal from "../../components/common/Modal.jsx";
 import Notice from "../../components/common/Notice.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
+import Lifelines from "../../components/game/Lifelines.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import useGameSession from "../../hooks/useGameSession.js";
 import { money } from "../../lib/api.js";
 import "./Gameplay.css";
 
 function Game({ id }) {
-  const { game, selected, setSelected, error, busy, remaining, retry, submit, next, stop } =
-    useGameSession(id);
+  const {
+    game, selected, setSelected, error, busy, remaining, retry, submit, next,
+    stop, lifelines, lifelineList, useLifeline,
+  } = useGameSession(id);
   const [confirmStop, setConfirmStop] = useState(false);
   const session = game?.session;
   const question = game?.question;
@@ -78,6 +81,16 @@ function Game({ id }) {
               </div>
             </>
           )}
+          <Lifelines
+            entries={lifelines}
+            level={session.currentLevel}
+            answers={question?.answers ?? []}
+            available={Boolean(canAnswer)}
+            loading={lifelineList.loading}
+            loadError={lifelineList.error}
+            onRetry={lifelineList.reload}
+            onUse={useLifeline}
+          />
           {session.answered && (
             <Notice type="success">
               Chính xác! {feedback?.explanation}

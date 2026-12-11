@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import AppRoutes from "../src/routers/AppRoutes.jsx";
 import { AuthContext } from "../src/context/auth.js";
 import UserTable from "../src/components/admin/users/UserTable.jsx";
+import Lifelines from "../src/components/game/Lifelines.jsx";
 import { articles, filterArticles, getArticle } from "../src/data/articles.js";
 import { prizes } from "../src/data/gameGuide.js";
 const cases = [
@@ -72,6 +73,30 @@ for (const [route, heading] of [
   assert.equal(renderAdminRoute(null, route), "");
 }
 assert.ok(renderAdminRoute(null, "/").includes('href="/lobby"'));
+
+const lifelineEntries = {
+  FIFTY_FIFTY: { used: true, level: 1, result: { eliminatedAnswerIds: [13, 14] } },
+  AUDIENCE: { used: true, level: 1, result: { votes: { 11: 64, 12: 28, 13: 8 } } },
+  PHONE: { used: true, level: 1, result: { suggestedAnswerId: 11, hint: "Đáp án một" } },
+  EXPERT: { used: false },
+};
+const choices = [
+  { answerId: 11, answerText: "Đáp án một" },
+  { answerId: 12, answerText: "Đáp án hai" },
+];
+const lifelines = renderToString(
+  <Lifelines entries={lifelineEntries} level={1} answers={choices} available />,
+).replaceAll("<!-- -->", "");
+assert.match(lifelines, /<button[^>]*disabled[^>]*>50:50 · Đã dùng<\/button>/);
+assert.ok(lifelines.includes("Đã loại 2 đáp án sai"));
+assert.ok(lifelines.includes('aria-label="Đáp án một" value="64"'));
+assert.ok(lifelines.includes('aria-label="Các đáp án đã loại" value="8"'));
+assert.ok(lifelines.includes("Gợi ý chọn Đáp án một"));
+const nextLifelines = renderToString(
+  <Lifelines entries={lifelineEntries} level={2} answers={choices} available />,
+).replaceAll("<!-- -->", "");
+assert.match(nextLifelines, /<button[^>]*disabled[^>]*>Hỏi khán giả · Đã dùng<\/button>/);
+assert.ok(!nextLifelines.includes("<progress"));
 
 const usersHtml = renderToString(
   <UserTable
