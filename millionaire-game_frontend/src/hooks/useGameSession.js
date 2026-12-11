@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, message } from "../lib/api.js";
+import { useLoad } from "../lib/useLoad.js";
 
 const IN_PROGRESS = "IN_PROGRESS";
 
@@ -18,6 +19,12 @@ async function loadGame(path, signal) {
 
 export default function useGameSession(id) {
   const path = "/game-sessions/" + id;
+  const lifelineList = useLoad(path + "/lifelines");
+  const [recentLifelines, setRecentLifelines] = useState({});
+  const lifelines = {
+    ...Object.fromEntries((lifelineList.data?.data ?? []).map((entry) => [entry.type, entry])),
+    ...recentLifelines,
+  };
   const [game, setGame] = useState(null);
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState("");
@@ -95,6 +102,7 @@ export default function useGameSession(id) {
     } catch (error) {
       setError(message(error));
       if (error.response?.status === 409 || !error.response) {
+        lifelineList.reload();
         try {
           setGame(await loadGame(path));
           setSelected(null);
@@ -135,10 +143,44 @@ export default function useGameSession(id) {
     });
   }
 
+  function useLifeline(type, endpoint) {
+    if (!game?.question || session.answered || remaining === 0 || !lifelines[type] || lifelines[type].used) return;
+    return mutate(async () => {
+      const used = await request("post", path + "/lifelines/" + endpoint);
+      setRecentLifelines((previous) => ({ ...previous, [used.type]: used }));
+
+      const eliminated = used.result?.eliminatedAnswerIds;
+      if (!eliminated?.length) return game;
+
+      setSelected((previous) => (eliminated.includes(previous) ? null : previous));
+      return {
+        ...game,
+        question: {
+          ...game.question,
+          answers: game.question.answers.filter(({ answerId }) => !eliminated.includes(answerId)),
+        },
+      };
+    });
+  }
+
   function retry() {
     setError("");
     setRetryCount((count) => count + 1);
   }
 
-  return { game, selected, setSelected, error, busy, remaining, retry, submit, next, stop };
+  return {
+    game,
+    selected,
+    setSelected,
+    error,
+    busy,
+    remaining,
+    retry,
+    submit,
+    next,
+    stop,
+    lifelines,
+    lifelineList,
+    useLifeline,
+  };
 }
