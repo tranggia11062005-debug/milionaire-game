@@ -16,6 +16,7 @@ export default function Header() {
         <NavLink to="/guide">Hướng dẫn</NavLink>
         {user ? (
           <>
+            {user.role === "PLAYER" && <NavLink to="/history">Lịch sử</NavLink>}
             <NavLink to="/profile">{user.fullName}</NavLink>
             {user.role === "ADMIN" && (
               <NavLink to="/admin/users">Quản trị</NavLink>
