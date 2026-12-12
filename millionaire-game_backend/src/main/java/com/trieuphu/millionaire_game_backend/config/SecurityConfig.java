@@ -35,9 +35,18 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
+    private static final RequestMatcher PUBLIC_AUTH_POST_REQUESTS = new OrRequestMatcher(
+            PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/auth/register"),
+            PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/auth/login"),
+            PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/auth/forgot-password"),
+            PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/auth/reset-password"));
+
     @Bean
     SecurityFilterChain security(HttpSecurity http, AuthTokenRepository tokens) throws Exception {
         var resolver = new DefaultBearerTokenResolver();
@@ -46,7 +55,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(PUBLIC_AUTH_POST_REQUESTS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/profile").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/users/profile").authenticated()
                         .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
@@ -62,7 +71,7 @@ public class SecurityConfig {
                     writeMessage(response, "Bạn không có quyền thực hiện thao tác này.");
                 }))
                 .oauth2ResourceServer(oauth -> oauth
-                        .bearerTokenResolver(request -> isPublicAuthRequest(request.getMethod(), request.getServletPath())
+                        .bearerTokenResolver(request -> PUBLIC_AUTH_POST_REQUESTS.matches(request)
                                 ? null : resolver.resolve(request))
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(token -> authenticateSession(token, tokens)))
                         .authenticationEntryPoint((request, response, exception) -> {
@@ -112,10 +121,6 @@ public class SecurityConfig {
                 roles.save(role);
             }
         };
-    }
-
-    private static boolean isPublicAuthRequest(String method, String path) {
-        return "POST".equals(method) && ("/api/auth/register".equals(path) || "/api/auth/login".equals(path));
     }
 
     private static JwtAuthenticationToken authenticateSession(Jwt jwt, AuthTokenRepository tokens) {

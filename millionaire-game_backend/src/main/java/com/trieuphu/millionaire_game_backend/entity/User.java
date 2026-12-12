@@ -20,6 +20,11 @@ public class User {
     @Column(name = "password_plaintext")
     public Boolean passwordPlaintext;
 
+    @Column(unique = true, length = 64)
+    public String passwordResetTokenHash;
+
+    public Instant passwordResetExpiresAt;
+
     @Column(nullable = false, length = 100)
     public String fullName;
 
@@ -40,4 +45,9 @@ public class User {
     public Instant createdAt = Instant.now();
 
     @Version public long version;
+
+    public void clearPasswordReset() {
+        passwordResetTokenHash = null;
+        passwordResetExpiresAt = null;
+    }
 }

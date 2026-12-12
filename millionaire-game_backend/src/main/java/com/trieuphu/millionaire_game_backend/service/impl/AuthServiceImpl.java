@@ -1,7 +1,9 @@
 package com.trieuphu.millionaire_game_backend.service.impl;
 
 import com.trieuphu.millionaire_game_backend.dto.request.ChangePasswordRequest;
+import com.trieuphu.millionaire_game_backend.dto.request.ForgotPasswordRequest;
 import com.trieuphu.millionaire_game_backend.dto.request.RegisterRequest;
+import com.trieuphu.millionaire_game_backend.dto.request.ResetPasswordRequest;
 import com.trieuphu.millionaire_game_backend.dto.response.LoginResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.UserResponse;
 import com.trieuphu.millionaire_game_backend.entity.AuthToken;
@@ -13,11 +15,16 @@ import com.trieuphu.millionaire_game_backend.repository.RoleRepository;
 import com.trieuphu.millionaire_game_backend.repository.UserRepository;
 import com.trieuphu.millionaire_game_backend.service.AuthService;
 import com.trieuphu.millionaire_game_backend.service.CurrentUser;
+import com.trieuphu.millionaire_game_backend.service.PasswordResetMail;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -38,21 +45,28 @@ public class AuthServiceImpl implements AuthService {
     private static final Pattern PASSWORD_PATTERN =
             Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[\\W_]).{8,}$");
 
+    private static final Duration RESET_TOKEN_LIFETIME = Duration.ofMinutes(15);
+    private static final Duration RESET_REQUEST_COOLDOWN = Duration.ofMinutes(1);
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final UserRepository users;
     private final RoleRepository roles;
     private final AuthTokenRepository tokens;
     private final CurrentUser currentUser;
     private final PasswordEncoder passwords;
     private final JwtEncoder encoder;
+    private final PasswordResetMail resetMail;
 
     public AuthServiceImpl(UserRepository users, RoleRepository roles, AuthTokenRepository tokens,
-                           CurrentUser currentUser, PasswordEncoder passwords, JwtEncoder encoder) {
+                           CurrentUser currentUser, PasswordEncoder passwords, JwtEncoder encoder,
+                           PasswordResetMail resetMail) {
         this.users = users;
         this.roles = roles;
         this.tokens = tokens;
         this.currentUser = currentUser;
         this.passwords = passwords;
         this.encoder = encoder;
+        this.resetMail = resetMail;
     }
 
     @Override
@@ -128,7 +142,57 @@ public class AuthServiceImpl implements AuthService {
         }
         user.passwordHash = request.newPassword();
         user.passwordPlaintext = true;
+        user.clearPasswordReset();
         tokens.deleteUserSessions(userId);
+    }
+
+    @Override
+    public void forgotPassword(ForgotPasswordRequest request) {
+        resetMail.requireConfigured();
+        String email = request.email().strip();
+        User user = users.findUserIdByEmailIgnoreCase(email)
+                .flatMap(users::lockById)
+                .filter(account -> account.status && account.email.equalsIgnoreCase(email))
+                .orElse(null);
+        if (user == null) {
+            return;
+        }
+
+        Instant now = Instant.now();
+        if (user.passwordResetExpiresAt != null
+                && user.passwordResetExpiresAt.minus(RESET_TOKEN_LIFETIME).plus(RESET_REQUEST_COOLDOWN).isAfter(now)) {
+            return;
+        }
+
+        byte[] randomBytes = new byte[32];
+        RANDOM.nextBytes(randomBytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
+        user.passwordResetTokenHash = hashResetToken(token);
+        user.passwordResetExpiresAt = now.plus(RESET_TOKEN_LIFETIME);
+        resetMail.sendAfterCommit(user.email, token);
+    }
+
+    @Override
+    public void resetPassword(ResetPasswordRequest request) {
+        String password = request.password();
+        checkPasswordStrength(password);
+        if (passwordBytes(password) > 72) {
+            throw ApiException.bad("Mật khẩu không được vượt quá 72 byte.");
+        }
+
+        String tokenHash = hashResetToken(request.token());
+        // Recheck after acquiring the user lock in case a concurrent request consumed or replaced the token.
+        User user = users.findUserIdByPasswordResetTokenHash(tokenHash)
+                .flatMap(users::lockById)
+                .filter(account -> account.status && tokenHash.equals(account.passwordResetTokenHash)
+                        && account.passwordResetExpiresAt != null
+                        && account.passwordResetExpiresAt.isAfter(Instant.now()))
+                .orElseThrow(() -> ApiException.bad("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."));
+
+        user.passwordHash = passwords.encode(password);
+        user.passwordPlaintext = false;
+        user.clearPasswordReset();
+        tokens.deleteUserSessions(user.userId);
     }
 
     @Override
@@ -159,11 +223,24 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private static void checkNewPassword(String password, String confirm) {
+        checkPasswordStrength(password);
+        if (!password.equals(confirm)) {
+            throw ApiException.bad("Mật khẩu xác nhận chưa khớp.");
+        }
+    }
+
+    private static void checkPasswordStrength(String password) {
         if (!PASSWORD_PATTERN.matcher(password).matches()) {
             throw ApiException.bad("Mật khẩu phải có ít nhất 8 ký tự, gồm chữ thường, chữ hoa, chữ số và ký tự đặc biệt.");
         }
-        if (!password.equals(confirm)) {
-            throw ApiException.bad("Mật khẩu xác nhận chưa khớp.");
+    }
+
+    private static String hashResetToken(String token) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.US_ASCII));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 unavailable", exception);
         }
     }
 

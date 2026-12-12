@@ -1,8 +1,10 @@
 package com.trieuphu.millionaire_game_backend.controller;
 
 import com.trieuphu.millionaire_game_backend.dto.request.ChangePasswordRequest;
+import com.trieuphu.millionaire_game_backend.dto.request.ForgotPasswordRequest;
 import com.trieuphu.millionaire_game_backend.dto.request.LoginRequest;
 import com.trieuphu.millionaire_game_backend.dto.request.RegisterRequest;
+import com.trieuphu.millionaire_game_backend.dto.request.ResetPasswordRequest;
 import com.trieuphu.millionaire_game_backend.dto.response.LoginResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.UserResponse;
 import com.trieuphu.millionaire_game_backend.service.AuthService;
@@ -45,6 +47,19 @@ public class AuthController {
     OperationResponse<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         auth.changePassword(request);
         return new OperationResponse<>(true, "Đổi mật khẩu thành công.", null);
+    }
+
+    @PostMapping("/forgot-password")
+    OperationResponse<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        auth.forgotPassword(request);
+        return new OperationResponse<>(true,
+                "Nếu email thuộc một tài khoản đang hoạt động, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.", null);
+    }
+
+    @PostMapping("/reset-password")
+    OperationResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        auth.resetPassword(request);
+        return new OperationResponse<>(true, "Đặt lại mật khẩu thành công.", null);
     }
 
     @GetMapping("/me")

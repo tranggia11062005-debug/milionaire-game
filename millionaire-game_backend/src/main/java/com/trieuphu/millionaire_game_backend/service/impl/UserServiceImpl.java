@@ -93,6 +93,9 @@ public class UserServiceImpl implements UserService {
         if (users.existsByEmailIgnoreCaseAndUserIdNot(email, user.userId)) {
             throw ApiException.conflict("Email đã được sử dụng.");
         }
+        if (!user.email.equalsIgnoreCase(email)) {
+            user.clearPasswordReset();
+        }
         user.email = email;
         user.fullName = request.fullName().strip();
         user.phone = request.phone() == null || request.phone().isEmpty() ? null : request.phone();
@@ -107,6 +110,7 @@ public class UserServiceImpl implements UserService {
         }
         user.status = status;
         if (!status) {
+            user.clearPasswordReset();
             tokens.deleteUserSessions(user.userId);
         }
     }

@@ -17,6 +17,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByEmailIgnoreCaseAndUserIdNot(String email, Long userId);
 
+    @Query("select u.userId from User u where upper(u.email) = upper(:email)")
+    Optional<Long> findUserIdByEmailIgnoreCase(@Param("email") String email);
+
+    @Query("select u.userId from User u where u.passwordResetTokenHash = :tokenHash")
+    Optional<Long> findUserIdByPasswordResetTokenHash(@Param("tokenHash") String tokenHash);
+
     @Query("""
             select u from User u
             where (:search is null or locate(:search, lower(u.username)) > 0
