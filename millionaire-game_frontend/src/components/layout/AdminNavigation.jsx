@@ -9,6 +9,9 @@ export default function AdminNavigation() {
       <NavLink className="btn outline small" to="/admin/questions">
         Câu hỏi
       </NavLink>
+      <NavLink className="btn outline small" to="/admin/prizes">
+        Mốc thưởng
+      </NavLink>
     </nav>
   );
 }
