@@ -12,6 +12,8 @@ import ProfilePage from "../pages/player/ProfilePage.jsx";
 import LobbyPage from "../pages/player/LobbyPage.jsx";
 import GamePage from "../pages/player/GamePage.jsx";
 import ResultPage from "../pages/player/ResultPage.jsx";
+import HistoryPage from "../pages/player/HistoryPage.jsx";
+import HistoryDetailPage from "../pages/player/HistoryDetailPage.jsx";
 import UsersPage from "../pages/admin/UsersPage.jsx";
 import QuestionsPage from "../pages/admin/QuestionsPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -43,6 +45,14 @@ export default function AppRoutes() {
       <Route
         path="/result/:id"
         element={<ProtectedRoute player><ResultPage /></ProtectedRoute>}
+      />
+      <Route
+        path="/history"
+        element={<ProtectedRoute player><HistoryPage /></ProtectedRoute>}
+      />
+      <Route
+        path="/history/:id"
+        element={<ProtectedRoute player><HistoryDetailPage /></ProtectedRoute>}
       />
       <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
       <Route

@@ -40,7 +40,10 @@ function GameResult({ id }) {
           {session.endReason === "WRONG_ANSWER" && state?.explanation && (
             <p>{state.explanation}</p>
           )}
-          <Link className="btn" to="/lobby">Về sảnh</Link>
+          <div className="actions">
+            <Link className="btn" to="/lobby">Về sảnh</Link>
+            <Link className="btn outline" to={"/history/" + id}>Xem lại câu trả lời</Link>
+          </div>
         </section>
       )}
       {error && <Link className="btn outline" to="/lobby">Về sảnh</Link>}

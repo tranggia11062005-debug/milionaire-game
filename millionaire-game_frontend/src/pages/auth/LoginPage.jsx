@@ -21,12 +21,12 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const user = await login(values);
-      const playPath = state?.from === "/lobby" ||
-        /^\/(play|result)\/[1-9]\d*$/.test(state?.from ?? "");
+      const playerPath = state?.from === "/lobby" || state?.from === "/history" ||
+        /^\/(play|result|history)\/[1-9]\d*$/.test(state?.from ?? "");
       const destination =
         user.role === "ADMIN" && state?.from !== "/profile"
           ? "/admin/users"
-          : user.role === "PLAYER" && playPath
+          : user.role === "PLAYER" && playerPath
             ? state.from
             : "/profile";
       go(destination, { replace: true });

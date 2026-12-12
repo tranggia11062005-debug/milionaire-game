@@ -5,6 +5,8 @@ import AppRoutes from "../src/routers/AppRoutes.jsx";
 import { AuthContext } from "../src/context/auth.js";
 import UserTable from "../src/components/admin/users/UserTable.jsx";
 import Lifelines from "../src/components/game/Lifelines.jsx";
+import { HistoryList } from "../src/pages/player/HistoryPage.jsx";
+import { HistoryAnswers } from "../src/pages/player/HistoryDetailPage.jsx";
 import { articles, filterArticles, getArticle } from "../src/data/articles.js";
 import { prizes } from "../src/data/gameGuide.js";
 const cases = [
@@ -67,12 +69,40 @@ for (const [route, heading] of [
   ["/lobby", "Sảnh chơi"],
   ["/play/1", "Phiên chơi"],
   ["/result/1", "Kết quả ván chơi"],
+  ["/history", "Lịch sử chơi"],
+  ["/history/1", "Chi tiết ván #1"],
 ]) {
   assert.ok(renderAdminRoute(player, route).includes(heading));
   assert.equal(renderAdminRoute(admin, route), "");
   assert.equal(renderAdminRoute(null, route), "");
 }
 assert.ok(renderAdminRoute(null, "/").includes('href="/lobby"'));
+assert.ok(renderAdminRoute(player, "/lobby").includes('href="/history"'));
+
+const historyHtml = renderToString(
+  <MemoryRouter>
+    <HistoryList sessions={[
+      { sessionId: 24, status: "STOP", correctCount: 3, totalMoney: 1000000 },
+    ]} />
+  </MemoryRouter>,
+).replaceAll("<!-- -->", "");
+assert.ok(historyHtml.includes("Ván #24"));
+assert.ok(historyHtml.includes("Đã dừng"));
+assert.ok(historyHtml.includes("1.000.000"));
+
+const answersHtml = renderToString(
+  <HistoryAnswers answers={[{
+    playerAnswerId: 1,
+    level: 2,
+    isCorrect: false,
+    content: "Câu hỏi số hai",
+    chosenAnswerText: "Lựa chọn của người chơi",
+    correctAnswer: { answerText: "Lựa chọn chính xác" },
+  }]} />,
+).replaceAll("<!-- -->", "");
+assert.ok(answersHtml.includes("Câu 2 · Sai"));
+assert.ok(answersHtml.includes("Lựa chọn của người chơi"));
+assert.ok(answersHtml.includes("Lựa chọn chính xác"));
 
 const lifelineEntries = {
   FIFTY_FIFTY: { used: true, level: 1, result: { eliminatedAnswerIds: [13, 14] } },

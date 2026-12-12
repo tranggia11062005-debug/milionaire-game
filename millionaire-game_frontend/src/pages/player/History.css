@@ -1,0 +1,64 @@
+.history-list {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-row,
+.history-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.history-row div span {
+  display: block;
+  margin-top: 4px;
+}
+
+.history-row .btn {
+  justify-self: start;
+}
+
+.history-pagination .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.history-summary {
+  margin: 20px 0;
+}
+
+.history-summary dt,
+.history-answer dt {
+  color: #b6c8dd;
+}
+
+.history-summary dd,
+.history-answer dd {
+  margin: 4px 0 10px;
+}
+
+.history-answer {
+  padding: 16px;
+}
+
+.history-answer p,
+.history-answer h3 {
+  margin: 0 0 8px;
+}
+
+.history-correct {
+  color: #63d5a5;
+}
+
+.history-wrong {
+  color: #ff929f;
+}
