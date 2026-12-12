@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import AppRoutes from "../src/routers/AppRoutes.jsx";
 import { AuthContext } from "../src/context/auth.js";
 import UserTable from "../src/components/admin/users/UserTable.jsx";
+import PrizeTable from "../src/components/admin/prizes/PrizeTable.jsx";
 import Lifelines from "../src/components/game/Lifelines.jsx";
 import { HistoryList } from "../src/pages/player/HistoryPage.jsx";
 import { HistoryAnswers } from "../src/pages/player/HistoryDetailPage.jsx";
@@ -65,6 +66,16 @@ assert.equal(renderAdminRoute(player), "");
 assert.equal(renderAdminRoute(null), "");
 assert.ok(renderAdminRoute(admin, "/admin/questions").includes("Quản lý câu hỏi"));
 assert.equal(renderAdminRoute(player, "/admin/questions"), "");
+assert.ok(renderAdminRoute(admin, "/admin/prizes").includes("Quản lý mốc tiền thưởng"));
+assert.equal(renderAdminRoute(player, "/admin/prizes"), "");
+assert.equal(renderAdminRoute(null, "/admin/prizes"), "");
+
+const prizesHtml = renderToString(
+  <PrizeTable data={[{ currentLevel: 5, money: 3000000 }]} />,
+);
+assert.ok(prizesHtml.includes('aria-label="Sửa mốc thưởng câu 5"'));
+assert.ok(prizesHtml.includes("3.000.000"));
+assert.ok(prizesHtml.includes(">Có</td>"));
 for (const [route, heading] of [
   ["/lobby", "Sảnh chơi"],
   ["/play/1", "Phiên chơi"],
