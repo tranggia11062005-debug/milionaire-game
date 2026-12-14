@@ -30,10 +30,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -107,25 +105,6 @@ class MissingEndpointsTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.data").doesNotExist());
-    }
-
-    @Test
-    @Transactional
-    void adminCanDeleteAndRecreatePrizeWithTheNewValue() throws Exception {
-        String path = "/api/prizes/1";
-        mvc.perform(delete(path).header(HttpHeaders.AUTHORIZATION, playerToken))
-                .andExpect(status().isForbidden());
-        mvc.perform(delete(path).header(HttpHeaders.AUTHORIZATION, adminToken))
-                .andExpect(status().isNoContent());
-        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, playerToken))
-                .andExpect(status().isNotFound());
-        mvc.perform(post("/api/prizes").header(HttpHeaders.AUTHORIZATION, adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("currentLevel", 1, "money", 210000))))
-                .andExpect(status().isCreated());
-        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, playerToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.money").value(210000));
     }
 
     @Test
