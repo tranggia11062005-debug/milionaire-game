@@ -6,6 +6,7 @@ import RetryNotice from "../../components/common/RetryNotice.jsx";
 import Stat from "../../components/common/Stat.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import AdminLayout from "../../components/layout/AdminLayout.jsx";
+import { lifelineOptions } from "../../data/gameLifelines.js";
 import { date, money } from "../../lib/api.js";
 import { useLoad } from "../../lib/useLoad.js";
 import { isGameSessionId } from "../../routers/gamePaths.js";
@@ -44,6 +45,34 @@ export function HistoryAnswers({ answers }) {
   );
 }
 
+export function UsedLifelines({ entries }) {
+  const used = entries.filter(({ used }) => used).sort((a, b) => a.level - b.level);
+  if (used.length === 0) return <p>Ván này chưa dùng quyền trợ giúp.</p>;
+
+  return (
+    <ul>
+      {used.map(({ type, level }) => (
+        <li key={type}>
+          {lifelineOptions.find((option) => option.type === type)?.label ?? type} · Câu {level}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function HistoryLifelines({ id }) {
+  const { data, error, loading, reload } = useLoad("/game-sessions/" + id + "/lifelines");
+
+  return (
+    <section aria-labelledby="history-lifelines-title">
+      <h2 id="history-lifelines-title">Quyền trợ giúp đã dùng</h2>
+      {loading && <Loading />}
+      <RetryNotice error={error} onRetry={reload} />
+      {data && <UsedLifelines entries={data.data} />}
+    </section>
+  );
+}
+
 function HistoryDetail({ id, admin, backPath }) {
   const { data, error, loading, reload } = useLoad("/game-history/" + id);
   const detail = data?.data;
@@ -70,6 +99,7 @@ function HistoryDetail({ id, admin, backPath }) {
           </div>
           <h2>Các câu đã trả lời</h2>
           <HistoryAnswers answers={detail.answers ?? []} />
+          {!admin && <HistoryLifelines id={id} />}
         </>
       )}
     </PageLayout>

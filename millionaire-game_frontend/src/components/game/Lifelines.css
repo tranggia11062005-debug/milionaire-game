@@ -1,9 +1,37 @@
 .play-lifelines {
-  margin: 20px 0;
+  margin: 0 0 20px;
 }
 
-.play-lifelines h3 {
-  margin: 0 0 10px;
+.lifeline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lifeline-actions .lifeline-button {
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 54px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  background: var(--panel);
+  border-color: var(--line);
+  font-size: 15px;
+  text-align: center;
+  white-space: normal;
+}
+
+.lifeline-label, .lifeline-status {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.lifeline-status {
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .lifeline-result {

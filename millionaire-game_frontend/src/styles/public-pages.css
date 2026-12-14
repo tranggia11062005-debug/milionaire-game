@@ -162,6 +162,7 @@
   justify-content: center;
   gap: 12px;
   background:
+    url("../assets/article-cover-orbit.png") right -112px top -32px / 314px 314px no-repeat,
     radial-gradient(ellipse at right bottom, #1064b8 0, transparent 60%),
     linear-gradient(135deg, #06162d, #0a315d);
 }
@@ -175,18 +176,6 @@
   font-size: 27px;
   color: var(--gold);
   z-index: 1;
-}
-.cover-orbit {
-  position: absolute;
-  border: 1px solid #68bfff66;
-  border-radius: 50%;
-  width: 230px;
-  height: 230px;
-  right: -70px;
-  top: 10px;
-  box-shadow:
-    0 0 0 20px #4baaff0a,
-    0 0 0 42px #4baaff08;
 }
 .article-card-body {
   padding: 24px;

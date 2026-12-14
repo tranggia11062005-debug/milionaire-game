@@ -105,9 +105,13 @@ function Game({ id }) {
           <div className="between">
             <span className="eyebrow">CÂU HỎI {session.currentLevel} / 15</span>
             {remaining != null && (
-              <span className={remaining <= 5 ? "timer urgent" : "timer"} aria-label={"Còn " + remaining + " giây"}>
+              <div
+                className={remaining <= 5 ? "timer urgent" : "timer"}
+                role="timer"
+                aria-label={"Còn " + remaining + " giây"}
+              >
                 {remaining} GIÂY
-              </span>
+              </div>
             )}
           </div>
           {question && (

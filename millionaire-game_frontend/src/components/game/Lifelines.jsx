@@ -1,13 +1,7 @@
 import Button from "../common/Button.jsx";
 import Notice from "../common/Notice.jsx";
+import { lifelineOptions } from "../../data/gameLifelines.js";
 import "./Lifelines.css";
-
-const options = [
-  { type: "FIFTY_FIFTY", endpoint: "fifty-fifty", label: "50:50" },
-  { type: "AUDIENCE", endpoint: "audience", label: "Hỏi khán giả" },
-  { type: "PHONE", endpoint: "phone", label: "Gọi người thân" },
-  { type: "EXPERT", endpoint: "expert", label: "Hỏi nhà thông thái" },
-];
 
 function AudienceVotes({ votes, answers }) {
   const rows = answers
@@ -63,21 +57,21 @@ export default function Lifelines({
 }) {
   return (
     <section className="play-lifelines" aria-label="Quyền trợ giúp" aria-busy={loading}>
-      <h3>Quyền trợ giúp</h3>
-      <div className="actions">
-        {options.map(({ type, endpoint, label }) => {
+      <div className="lifeline-actions">
+        {lifelineOptions.map(({ type, endpoint, label }) => {
           const entry = entries[type];
           return (
             <Button
               key={type}
               type="button"
               variant="outline small"
-              className={entry?.used ? "used" : ""}
+              className="lifeline-button"
               disabled={!available || loading || Boolean(loadError) || !entry || entry.used ||
                 (type === "FIFTY_FIFTY" && answers.length <= 2)}
               onClick={() => onUse(type, endpoint)}
             >
-              {label}{entry?.used && " · Đã dùng"}
+              <span className="lifeline-label">{label}</span>
+              {entry?.used && <span className="lifeline-status">Đã dùng</span>}
             </Button>
           );
         })}
@@ -89,13 +83,14 @@ export default function Lifelines({
         </>
       )}
       <div aria-live="polite">
-        {options.map(({ type, label }) => {
+        {lifelineOptions.map(({ type, label, simulated }) => {
           const entry = entries[type];
           if (!entry?.result || entry.level !== level || answers.length === 0) return null;
           return (
             <div className="lifeline-result" key={type}>
               <h4>{label}</h4>
               <LifelineResult result={entry.result} answers={answers} />
+              {simulated && <p className="caption">Đây là kết quả trợ giúp mô phỏng.</p>}
             </div>
           );
         })}

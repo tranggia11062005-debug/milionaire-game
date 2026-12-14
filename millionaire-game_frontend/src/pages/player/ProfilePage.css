@@ -5,6 +5,11 @@
   gap: 24px;
 }
 
+.profile-forms .field > span {
+  padding-inline-start: 6px;
+  font-weight: 700;
+}
+
 @media (max-width: 700px) {
   .profile-forms {
     grid-template-columns: 1fr;

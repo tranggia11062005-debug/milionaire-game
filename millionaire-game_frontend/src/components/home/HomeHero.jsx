@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import logo from "../../assets/logo-home.png";
+
 export default function HomeHero({ user }) {
   const isAdmin = user?.role === "ADMIN";
   return (
@@ -26,11 +28,7 @@ export default function HomeHero({ user }) {
         <small>15 câu hỏi • Mốc an toàn ở câu 5 và câu 10</small>
       </div>
       <div className="panel hero-award">
-        <div className="hero-seal">
-          <small>AI LÀ</small>TRIỆU
-          <br />
-          PHÚ
-        </div>
+        <img className="hero-seal" src={logo} alt="AI LÀ TRIỆU PHÚ" width={280} height={280} />
         <strong>250.000.000 đ</strong>
         <small>PHẦN THƯỞNG CAO NHẤT</small>
       </div>

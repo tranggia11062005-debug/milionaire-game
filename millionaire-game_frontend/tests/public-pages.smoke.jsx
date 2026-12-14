@@ -7,11 +7,13 @@ import UserTable from "../src/components/admin/users/UserTable.jsx";
 import PrizeTable from "../src/components/admin/prizes/PrizeTable.jsx";
 import Lifelines from "../src/components/game/Lifelines.jsx";
 import { HistoryList } from "../src/pages/player/HistoryPage.jsx";
-import { HistoryAnswers } from "../src/pages/player/HistoryDetailPage.jsx";
+import { HistoryAnswers, UsedLifelines } from "../src/pages/player/HistoryDetailPage.jsx";
+import { summarizeHistory } from "../src/pages/player/gameHistory.js";
 import { articles, filterArticles, getArticle } from "../src/data/articles.js";
 import { prizes } from "../src/data/gameGuide.js";
 const cases = [
   ["/", "Một giấc mơ triệu phú"],
+  ["/login", /<img\b(?=[^>]*\bclass="hero-seal")(?=[^>]*\balt="AI LÀ TRIỆU PHÚ")[^>]*>/],
   ["/guide", "15 mốc tiền thưởng"],
   ["/news", "Tìm bài viết"],
   ["/news/" + articles[0].slug, articles[0].title],
@@ -26,7 +28,7 @@ for (const [route, content] of cases) {
       </AuthContext.Provider>
     </MemoryRouter>,
   );
-  assert.ok(html.includes(content), route);
+  assert.ok(typeof content === "string" ? html.includes(content) : content.test(html), route);
   assert.ok(html.includes('href="/guide"'));
   assert.ok(html.includes('href="/news"'));
 }
@@ -126,11 +128,38 @@ assert.ok(answersHtml.includes("Câu 2 · Sai"));
 assert.ok(answersHtml.includes("Lựa chọn của người chơi"));
 assert.ok(answersHtml.includes("Lựa chọn chính xác"));
 
+const pagesLoaded = [];
+const summary = await summarizeHistory({
+  totalPages: 2,
+  content: [
+    { status: "IN_PROGRESS", correctCount: 11, totalMoney: 40000000 },
+    { status: "STOP", correctCount: 4, totalMoney: 2000000 },
+  ],
+}, async (page) => {
+  pagesLoaded.push(page);
+  return { content: [{ status: "STOP", correctCount: 7, totalMoney: 10000000 }] };
+});
+assert.deepEqual(pagesLoaded, [1]);
+assert.deepEqual(summary, { highestPrize: 10000000, mostCorrect: 11 });
+assert.deepEqual(await summarizeHistory({ totalPages: 0, content: [] }, () => assert.fail()),
+  { highestPrize: 0, mostCorrect: 0 });
+
+const usedHelpHtml = renderToString(<UsedLifelines entries={[
+  { type: "PHONE", used: true, level: 7 },
+  { type: "AUDIENCE", used: true, level: 3 },
+  { type: "EXPERT", used: false, level: null },
+]} />).replaceAll("<!-- -->", "");
+assert.ok(usedHelpHtml.includes("Khán giả · Câu 3"));
+assert.ok(usedHelpHtml.includes("Gọi người thân · Câu 7"));
+assert.ok(usedHelpHtml.indexOf("Câu 3") < usedHelpHtml.indexOf("Câu 7"));
+assert.ok(!usedHelpHtml.includes("Nhà thông thái"));
+assert.ok(renderToString(<UsedLifelines entries={[]} />).includes("chưa dùng quyền trợ giúp"));
+
 const lifelineEntries = {
   FIFTY_FIFTY: { used: true, level: 1, result: { eliminatedAnswerIds: [13, 14] } },
   AUDIENCE: { used: true, level: 1, result: { votes: { 11: 64, 12: 28, 13: 8 } } },
   PHONE: { used: true, level: 1, result: { suggestedAnswerId: 11, hint: "Đáp án một" } },
-  EXPERT: { used: false },
+  EXPERT: { used: true, level: 1, result: { suggestedAnswerId: 12, hint: "Đáp án hai" } },
 };
 const choices = [
   { answerId: 11, answerText: "Đáp án một" },
@@ -139,15 +168,16 @@ const choices = [
 const lifelines = renderToString(
   <Lifelines entries={lifelineEntries} level={1} answers={choices} available />,
 ).replaceAll("<!-- -->", "");
-assert.match(lifelines, /<button[^>]*disabled[^>]*>50:50 · Đã dùng<\/button>/);
+assert.match(lifelines, /<button[^>]*disabled[^>]*><span class="lifeline-label">50:50<\/span><span class="lifeline-status">Đã dùng<\/span><\/button>/);
 assert.ok(lifelines.includes("Đã loại 2 đáp án sai"));
 assert.ok(lifelines.includes('aria-label="Đáp án một" value="64"'));
 assert.ok(lifelines.includes('aria-label="Các đáp án đã loại" value="8"'));
 assert.ok(lifelines.includes("Gợi ý chọn Đáp án một"));
+assert.equal(lifelines.match(/Đây là kết quả trợ giúp mô phỏng\./g)?.length, 3);
 const nextLifelines = renderToString(
   <Lifelines entries={lifelineEntries} level={2} answers={choices} available />,
 ).replaceAll("<!-- -->", "");
-assert.match(nextLifelines, /<button[^>]*disabled[^>]*>Hỏi khán giả · Đã dùng<\/button>/);
+assert.match(nextLifelines, /<button[^>]*disabled[^>]*><span class="lifeline-label">Khán giả<\/span><span class="lifeline-status">Đã dùng<\/span><\/button>/);
 assert.ok(!nextLifelines.includes("<progress"));
 
 const usersHtml = renderToString(
