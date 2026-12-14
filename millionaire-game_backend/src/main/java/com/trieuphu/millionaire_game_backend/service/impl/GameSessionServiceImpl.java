@@ -40,7 +40,7 @@ public class GameSessionServiceImpl implements GameSessionService {
 
     @Override
     public SessionResponse start() {
-        User player = users.lockById(actor.id()).filter(u -> u.status).orElseThrow(CurrentUser::unauthorized);
+        User player = users.lockById(actor.id()).filter(u -> u.status).orElseThrow(ApiException::invalidSession);
         if (!"PLAYER".equals(player.role.roleName)) throw ApiException.forbidden();
         sessions.findFirstByUserUserIdAndStatusOrderBySessionIdDesc(player.userId, "IN_PROGRESS").ifPresent(previous -> {
             if (!expire(previous)) throw ApiException.conflict("Bạn đang có một phiên chơi.");

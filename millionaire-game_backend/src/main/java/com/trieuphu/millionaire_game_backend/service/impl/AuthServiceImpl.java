@@ -132,7 +132,7 @@ public class AuthServiceImpl implements AuthService {
     public void changePassword(ChangePasswordRequest request) {
         checkNewPassword(request.newPassword(), request.confirmPassword());
         User user = users.lockById(currentUser.id()).filter(account -> account.status)
-                .orElseThrow(CurrentUser::unauthorized);
+                .orElseThrow(ApiException::invalidSession);
         if (!matches(request.currentPassword(), user)) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Mật khẩu hiện tại không đúng.");
         }

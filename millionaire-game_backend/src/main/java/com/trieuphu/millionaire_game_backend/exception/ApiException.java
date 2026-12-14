@@ -18,6 +18,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy dữ liệu.");
     }
 
+    public static ApiException invalidSession() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập không hợp lệ.");
+    }
+
     public static ApiException forbidden() {
         return new ApiException(HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện thao tác này.");
     }

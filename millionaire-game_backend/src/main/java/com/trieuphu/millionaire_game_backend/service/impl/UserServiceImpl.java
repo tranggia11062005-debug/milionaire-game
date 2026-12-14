@@ -114,7 +114,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse updateProfile(ProfileRequest request) {
         User user = users.lockById(currentUser.id()).filter(account -> account.status)
-                .orElseThrow(CurrentUser::unauthorized);
+                .orElseThrow(ApiException::invalidSession);
         applyProfile(user, request);
         return flushProfile(user);
     }
