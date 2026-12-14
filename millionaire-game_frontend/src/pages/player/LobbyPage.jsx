@@ -1,20 +1,67 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/common/Button.jsx";
 import Loading from "../../components/common/Loading.jsx";
 import Notice from "../../components/common/Notice.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
+import RetryNotice from "../../components/common/RetryNotice.jsx";
+import Stat from "../../components/common/Stat.jsx";
 import Layout from "../../components/layout/Layout.jsx";
-import { api, message } from "../../lib/api.js";
+import { api, message, money } from "../../lib/api.js";
 import { useAuth } from "../../context/auth.js";
 import { useLoad } from "../../lib/useLoad.js";
+import { summarizeHistory } from "./gameHistory.js";
 import "./Gameplay.css";
+
+const historyUrl = "/game-history?size=100&page=";
+
+function LobbyStats({ history }) {
+  const [version, setVersion] = useState(0);
+  const [summary, setSummary] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    summarizeHistory(history, async (page) => {
+      const { data } = await api.get(historyUrl + page, { signal });
+      return data.data;
+    })
+      .then((result) => {
+        if (!signal.aborted) setSummary(result);
+      })
+      .catch((problem) => {
+        if (!signal.aborted) setError(message(problem));
+      });
+
+    return () => controller.abort();
+  }, [history, version]);
+
+  function retry() {
+    setError("");
+    setVersion((current) => current + 1);
+  }
+
+  return (
+    <section className="lobby-stats" aria-labelledby="lobby-stats-title">
+      <h2 id="lobby-stats-title">Thành tích của bạn</h2>
+      {!summary && !error && <Loading />}
+      <RetryNotice error={error} onRetry={retry} />
+      <div className="stats">
+        <Stat label="Số lượt chơi" value={history.totalElements} />
+        <Stat label="Kỷ lục tiền thưởng" value={summary ? money(summary.highestPrize) : "–"} />
+        <Stat label="Mốc cao nhất" value={summary?.mostCorrect ? "Câu " + summary.mostCorrect : "–"} />
+      </div>
+    </section>
+  );
+}
 
 export default function LobbyPage() {
   const { user } = useAuth();
-  const { data, error, loading, reload } = useLoad("/game-history?page=0&size=1");
-  const recent = data?.data?.content?.[0];
-  const active = recent?.status === "IN_PROGRESS" ? recent : null;
+  const { data, error, loading, reload } = useLoad(historyUrl + "0");
+  const history = data?.data;
+  const active = history?.content.find((session) => session.status === "IN_PROGRESS");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const navigate = useNavigate();
@@ -65,6 +112,7 @@ export default function LobbyPage() {
           </aside>
         )}
       </div>
+      {history && <LobbyStats history={history} />}
     </Layout>
   );
 }

@@ -5,7 +5,6 @@ export default function ArticleCard({ article }) {
       <div className="article-cover" aria-hidden="true">
         <span>AI LÀ TRIỆU PHÚ</span>
         <strong>{article.category}</strong>
-        <div className="cover-orbit" />
       </div>
       <div className="article-card-body">
         <div className="article-meta">

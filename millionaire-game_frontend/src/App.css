@@ -214,26 +214,11 @@ small {
 }
 
 .hero-seal {
-  border: 6px double var(--gold);
-  height: 280px;
-  width: 280px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  max-width: 100%;
+  height: auto;
   border-radius: 50%;
-  font-size: 36px;
-  font-weight: 800;
-  color: #ffe5a0;
-  text-align: center;
-  background: repeating-conic-gradient(
-    from 0deg,
-    #0b3973 0deg 12deg,
-    #062447 12deg 24deg
-  );
-  box-shadow:
-    0 0 55px #007aff50,
-    inset 0 0 40px #0008;
-  text-shadow: 0 2px 8px black;
+  box-shadow: 0 0 55px #007aff50;
   margin: auto;
 }
 
@@ -254,19 +239,6 @@ small {
   padding: 30px;
   background: #03172e75;
   border-color: #345b86;
-}
-
-.hero-award .hero-seal {
-  flex-direction: column;
-  font-size: 32px;
-  line-height: 1.15;
-}
-
-.hero-seal small {
-  font-size: 15px;
-  letter-spacing: 6px;
-  color: var(--gold);
-  margin-bottom: 15px;
 }
 
 .hero-award > strong {
@@ -325,9 +297,6 @@ html {
   margin-top: 22px;
 }
 .auth-intro .hero-seal {
-  height: 210px;
-  width: 210px;
-  font-size: 27px;
   margin: 30px 0 0;
 }
 .auth-form {
