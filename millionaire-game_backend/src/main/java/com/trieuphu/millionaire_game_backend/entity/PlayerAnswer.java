@@ -14,6 +14,19 @@ public class PlayerAnswer {
     public Question question;
     @ManyToOne(optional = false) @JoinColumn(name = "answer_id")
     public Answer answer;
+    @Column(name = "level", nullable = false)
+    public int level;
+    @Column(name = "question_snapshot",
+            nullable = false, columnDefinition = "TEXT")
+    public String questionSnapshot;
+
+    @Column(name = "chosen_answer_snapshot",
+            nullable = false, length = 500)
+    public String chosenAnswerSnapshot;
+
+    @Column(name = "correct_answer_snapshot",
+            nullable = false, length = 500)
+    public String correctAnswerSnapshot;
     @Column(nullable = false)
     public boolean isCorrect;
     @Column(nullable = false)

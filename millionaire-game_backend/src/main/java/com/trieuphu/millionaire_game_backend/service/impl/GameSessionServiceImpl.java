@@ -116,10 +116,20 @@ public class GameSessionServiceImpl implements GameSessionService {
                 .orElseThrow(() -> ApiException.bad("Đáp án không thuộc câu hỏi hiện tại."));
         var correct = choices.stream().filter(AnswerResponse::isCorrect).findFirst().orElseThrow();
         PlayerAnswer record = new PlayerAnswer();
+
         record.session = s;
         record.question = q.question;
         record.answer = db.getReference(Answer.class, chosen.answerId());
+
+// Bổ sung dữ liệu lịch sử trả lời
+        record.level = q.level;
+        record.questionSnapshot = q.contentSnapshot;
+        record.chosenAnswerSnapshot = chosen.answerText();
+        record.correctAnswerSnapshot = correct.answerText();
+
         record.isCorrect = chosen.isCorrect();
+        record.answerTime = Instant.now();
+
         db.persist(record);
         s.answered = true;
         if (chosen.isCorrect()) {
