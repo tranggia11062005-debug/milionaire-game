@@ -1,12 +1,14 @@
 .admin-dialog {
-  width: min(640px, calc(100vw - 32px));
+  width: min(660px, calc(100vw - 32px));
   max-height: calc(100dvh - 40px);
-  padding: 24px;
+  padding: 30px;
   color: inherit;
+  background: #061a35;
 }
 
 .admin-dialog::backdrop {
-  background: #000a;
+  background: #000b;
+  backdrop-filter: blur(4px);
 }
 
 .admin-dialog-heading {

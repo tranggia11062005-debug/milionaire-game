@@ -23,17 +23,6 @@
   overflow-x: auto;
 }
 
-.user-table table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.user-table :is(th, td) {
-  border-bottom: 1px solid #ffffff24;
-  padding: 12px;
-  text-align: left;
-}
-
 .user-table small {
   display: block;
 }

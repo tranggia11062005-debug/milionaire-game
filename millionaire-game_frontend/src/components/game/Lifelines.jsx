@@ -72,6 +72,7 @@ export default function Lifelines({
               key={type}
               type="button"
               variant="outline small"
+              className={entry?.used ? "used" : ""}
               disabled={!available || loading || Boolean(loadError) || !entry || entry.used ||
                 (type === "FIFTY_FIFTY" && answers.length <= 2)}
               onClick={() => onUse(type, endpoint)}

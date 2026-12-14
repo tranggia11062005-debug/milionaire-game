@@ -17,17 +17,6 @@
   overflow-x: auto;
 }
 
-.question-table table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.question-table :is(th, td) {
-  border-bottom: 1px solid #ffffff24;
-  padding: 12px;
-  text-align: left;
-}
-
 .question-results .pagination {
   display: flex;
   align-items: center;

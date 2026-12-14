@@ -6,10 +6,12 @@ import Notice from "../../components/common/Notice.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import { api, message } from "../../lib/api.js";
+import { useAuth } from "../../context/auth.js";
 import { useLoad } from "../../lib/useLoad.js";
 import "./Gameplay.css";
 
 export default function LobbyPage() {
+  const { user } = useAuth();
   const { data, error, loading, reload } = useLoad("/game-history?page=0&size=1");
   const recent = data?.data?.content?.[0];
   const active = recent?.status === "IN_PROGRESS" ? recent : null;
@@ -36,27 +38,33 @@ export default function LobbyPage() {
     <Layout>
       <PageHeading title="Sảnh chơi" />
       <Notice>{problem || error}</Notice>
-      <section className="panel play-summary">
-        {loading ? (
-          <Loading />
-        ) : active ? (
-          <>
-            <h2>Ván đang chơi</h2>
-            <p>Bạn đang ở câu {active.currentLevel}.</p>
-            <Link className="btn" to={"/play/" + active.sessionId}>
-              Tiếp tục ván
-            </Link>
-          </>
-        ) : (
-          <>
-            <h2>Ván mới</h2>
-            <p>15 câu hỏi. Mốc an toàn ở câu 5 và câu 10.</p>
+      <div className="lobby-grid">
+        <section className="panel">
+          <span className="eyebrow">{active ? "PHIÊN ĐANG DIỄN RA" : "PHIÊN CHƠI MỚI"}</span>
+          <h2>Chinh phục mốc<br />250 triệu đồng</h2>
+          <p>15 câu hỏi kiến thức tổng hợp • 4 quyền trợ giúp</p>
+          {loading ? (
+            <Loading />
+          ) : active ? (
+            <>
+              <p>Bạn đang ở câu {active.currentLevel}.</p>
+              <Link className="btn" to={"/play/" + active.sessionId}>Tiếp tục ván</Link>
+            </>
+          ) : (
             <Button type="button" disabled={busy} onClick={start}>
-              {busy ? "Đang tạo ván…" : "Bắt đầu chơi"}
+              {busy ? "Đang tạo ván…" : "VÀO GHẾ NÓNG"}
             </Button>
-          </>
+          )}
+        </section>
+        {user && (
+          <aside className="panel">
+            <div className="avatar">{(user.fullName || user.username || "").slice(0, 1)}</div>
+            <h2>{user.fullName}</h2>
+            <p>@{user.username}</p>
+            <Link className="btn outline" to="/profile">Xem hồ sơ</Link>
+          </aside>
         )}
-      </section>
+      </div>
     </Layout>
   );
 }

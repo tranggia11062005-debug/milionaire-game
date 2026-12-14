@@ -1,64 +1,41 @@
-.history-list {
-  display: grid;
-  gap: 12px;
-  margin: 20px 0;
-  padding: 0;
-  list-style: none;
+.history-table {
+  overflow-x: auto;
 }
 
-.history-row,
-.history-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
+.history-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.history-row div span {
-  display: block;
-  margin-top: 4px;
+.history-table th,
+.history-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
 }
 
-.history-row .btn {
-  justify-self: start;
+.history-table thead {
+  color: var(--muted);
+  background: #092344;
 }
 
-.history-pagination .pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-
-.history-summary {
-  margin: 20px 0;
-}
-
-.history-summary dt,
-.history-answer dt {
-  color: #b6c8dd;
-}
-
-.history-summary dd,
-.history-answer dd {
-  margin: 4px 0 10px;
-}
-
-.history-answer {
-  padding: 16px;
-}
-
-.history-answer p,
-.history-answer h3 {
-  margin: 0 0 8px;
+.history-money {
+  color: var(--gold);
 }
 
 .history-correct {
-  color: #63d5a5;
+  color: #84dc9e;
 }
 
 .history-wrong {
-  color: #ff929f;
+  color: #ff9393;
+}
+
+.stats.history-stats {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-top: 24px;
+}
+
+.history-pagination {
+  margin-top: 24px;
 }

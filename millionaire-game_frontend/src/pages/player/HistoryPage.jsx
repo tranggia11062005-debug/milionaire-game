@@ -14,28 +14,36 @@ const pageSize = 10;
 
 export function HistoryList({ sessions }) {
   return (
-    <ul className="history-list" aria-label="Danh sách ván chơi">
-      {sessions.map((session) => (
-        <li key={session.sessionId} className="panel history-row">
-          <div>
-            <strong>Ván #{session.sessionId}</strong>
-            <span>{date(session.startTime)}</span>
-          </div>
-          <div>
-            <strong>{outcomeLabel(session.status)}</strong>
-            <span>Đúng {session.correctCount}/15 câu</span>
-          </div>
-          <strong>{money(session.totalMoney)}</strong>
-          <Link
-            className="btn outline small"
-            to={String(session.sessionId)}
-            aria-label={"Xem chi tiết ván " + session.sessionId}
-          >
-            Xem chi tiết
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="panel history-table">
+      <table aria-label="Danh sách ván chơi">
+        <thead>
+          <tr>
+            <th scope="col">Phiên</th>
+            <th scope="col">Thời gian</th>
+            <th scope="col">Mức đạt</th>
+            <th scope="col">Tiền thưởng</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sessions.map((session) => (
+            <tr key={session.sessionId}>
+              <th scope="row">Ván #{session.sessionId}</th>
+              <td>{date(session.startTime)}</td>
+              <td>{session.correctCount} / 15</td>
+              <td className="history-money">{money(session.totalMoney)}</td>
+              <td>{outcomeLabel(session.status)}</td>
+              <td>
+                <Link to={String(session.sessionId)} aria-label={"Xem chi tiết ván " + session.sessionId}>
+                  Xem chi tiết
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

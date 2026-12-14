@@ -1,0 +1,19 @@
+import { NavLink } from "react-router-dom";
+import Layout from "./Layout.jsx";
+import "./AdminLayout.css";
+
+export default function AdminLayout({ children }) {
+  return (
+    <Layout>
+      <div className="admin-layout">
+        <nav aria-label="Chức năng quản trị" className="panel sidebar">
+          <span className="eyebrow">QUẢN TRỊ</span>
+          <NavLink to="/admin/questions">Câu hỏi & đáp án</NavLink>
+          <NavLink to="/admin/users">Người dùng</NavLink>
+          <NavLink to="/admin/prizes">Mốc tiền thưởng</NavLink>
+        </nav>
+        <div className="admin-content">{children}</div>
+      </div>
+    </Layout>
+  );
+}
