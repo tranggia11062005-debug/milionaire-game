@@ -6,6 +6,8 @@ export default function UserTable({
   onPageChange,
   onEdit,
   onStatusChange,
+  onRoleChange,
+  currentUserId,
   busy,
 }) {
   return (
@@ -47,6 +49,16 @@ export default function UserTable({
                         onClick={() => onStatusChange(account)}
                       >
                         {account.status ? "Khóa" : "Mở khóa"}
+                      </Button>
+                    )}
+                    {onRoleChange && account.userId !== currentUserId && (
+                      <Button
+                        type="button"
+                        variant="outline small"
+                        disabled={busy}
+                        onClick={() => onRoleChange(account)}
+                      >
+                        Đổi vai trò
                       </Button>
                     )}
                   </div>

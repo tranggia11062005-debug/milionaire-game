@@ -16,12 +16,11 @@ export default function LoginPage() {
   function signIn(event) {
     return submit(event, async () => {
       const user = await login(values);
-      const destination =
-        user.role === "ADMIN" && state?.from !== "/profile"
-          ? "/admin/users"
-          : user.role === "PLAYER" && isPlayerReturnPath(state?.from)
-            ? state.from
-            : "/profile";
+      const from = state?.from;
+      let destination = user.role === "ADMIN" ? "/admin" : "/profile";
+      if (from === "/rankings" || from === "/profile" || (user.role === "PLAYER" && isPlayerReturnPath(from))) {
+        destination = from;
+      }
       go(destination, { replace: true });
     });
   }

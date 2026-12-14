@@ -23,6 +23,10 @@
   color: var(--gold);
 }
 
+.history-table .my-rank {
+  background: #104893;
+}
+
 .history-correct {
   color: #84dc9e;
 }

@@ -7,6 +7,7 @@ import Loading from "../../components/common/Loading.jsx";
 import Notice from "../../components/common/Notice.jsx";
 import UserTable from "../../components/admin/users/UserTable.jsx";
 import UserEditForm from "../../components/admin/users/UserEditForm.jsx";
+import UserRoleDialog from "../../components/admin/users/UserRoleDialog.jsx";
 import { useAuth } from "../../context/auth";
 import { api } from "../../lib/api";
 import useFormSubmission from "../../hooks/useFormSubmission.js";
@@ -18,6 +19,7 @@ export default function UsersPage() {
   const [filters, setFilters] = useState({ search: "", role: "", status: "" });
   const [page, setPage] = useState(0);
   const [edit, setEdit] = useState(null);
+  const [roleAccount, setRoleAccount] = useState(null);
   const { error: problem, success, busy, submit, run, clearFeedback, clearError } =
     useFormSubmission({ keepSuccess: true });
   const params = new URLSearchParams({ page, ...filters });
@@ -67,6 +69,16 @@ export default function UsersPage() {
     });
   }
 
+  function saveRole(role) {
+    return run(async () => {
+      const { data } = await api.patch("/users/" + roleAccount.userId + "/role", { role });
+      setRoleAccount(null);
+      setPage(0);
+      reload();
+      return data.message;
+    });
+  }
+
   return (
     <AdminLayout>
       <PageHeading title="Quản lý người dùng" />
@@ -77,6 +89,18 @@ export default function UsersPage() {
           onSubmit={saveUser}
           onCancel={() => {
             setEdit(null);
+            clearError();
+          }}
+          busy={busy}
+          problem={problem}
+        />
+      )}
+      {roleAccount && (
+        <UserRoleDialog
+          account={roleAccount}
+          onSubmit={saveRole}
+          onClose={() => {
+            setRoleAccount(null);
             clearError();
           }}
           busy={busy}
@@ -110,7 +134,7 @@ export default function UsersPage() {
         </label>
       </div>
       <Notice>{error}</Notice>
-      {!edit && <Notice>{problem}</Notice>}
+      {!edit && !roleAccount && <Notice>{problem}</Notice>}
       <Notice type="success">{success}</Notice>
       {loading && <Loading />}
       {userPage?.users.length === 0 && (
@@ -124,7 +148,12 @@ export default function UsersPage() {
           onPageChange={setPage}
           onEdit={startEdit}
           onStatusChange={changeStatus}
-          busy={busy || Boolean(edit)}
+          onRoleChange={(account) => {
+            clearFeedback();
+            setRoleAccount(account);
+          }}
+          currentUserId={user.userId}
+          busy={busy || Boolean(edit) || Boolean(roleAccount)}
         />
       )}
     </AdminLayout>
