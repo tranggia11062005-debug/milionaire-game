@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useLoad } from "../../lib/useLoad";
 import { api } from "../../lib/api";
 import useFormSubmission from "../../hooks/useFormSubmission.js";
-import Layout from "../../components/layout/Layout.jsx";
-import AdminNavigation from "../../components/layout/AdminNavigation.jsx";
+import AdminLayout from "../../components/layout/AdminLayout.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
 import Button from "../../components/common/Button.jsx";
 import QuestionFilters from "../../components/admin/questions/QuestionFilters.jsx";
@@ -80,9 +79,8 @@ export default function QuestionsPage() {
     });
   }
   return (
-    <Layout>
+    <AdminLayout>
       <PageHeading title="Quản lý câu hỏi" />
-      <AdminNavigation />
       <div className="question-toolbar">
         <Button
           type="button"
@@ -135,6 +133,6 @@ export default function QuestionsPage() {
           del={del}
         />
       )}
-    </Layout>
+    </AdminLayout>
   );
 }

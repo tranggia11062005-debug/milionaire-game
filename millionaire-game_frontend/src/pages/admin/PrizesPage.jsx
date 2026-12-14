@@ -2,8 +2,7 @@ import { useLoad } from "../../lib/useLoad";
 import { useState } from "react";
 import { api } from "../../lib/api";
 import useFormSubmission from "../../hooks/useFormSubmission.js";
-import Layout from "../../components/layout/Layout.jsx";
-import AdminNavigation from "../../components/layout/AdminNavigation.jsx";
+import AdminLayout from "../../components/layout/AdminLayout.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
 import Notice from "../../components/common/Notice.jsx";
 import Loading from "../../components/common/Loading.jsx";
@@ -36,9 +35,8 @@ export default function PrizesPage() {
     }, validationError);
   }
   return (
-    <Layout>
+    <AdminLayout>
       <PageHeading title="Quản lý mốc tiền thưởng" />
-      <AdminNavigation />
       <RetryNotice error={error} onRetry={reload} />
       <Notice type="success">{success}</Notice>
       {loading && <Loading />}
@@ -55,6 +53,6 @@ export default function PrizesPage() {
           busy={busy}
         />
       )}
-    </Layout>
+    </AdminLayout>
   );
 }

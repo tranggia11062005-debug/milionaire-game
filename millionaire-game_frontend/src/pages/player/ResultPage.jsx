@@ -26,18 +26,13 @@ function GameResult({ id }) {
       <Notice>{error}</Notice>
       {loading && <Loading />}
       {session && (
-        <section className="panel play-summary">
-          <h2>{reasons[session.endReason] ?? "Ván chơi đã kết thúc"}</h2>
-          <dl className="play-stats">
-            <div>
-              <dt>Tiền thưởng</dt>
-              <dd>{money(session.totalMoney)}</dd>
-            </div>
-            <div>
-              <dt>Số câu trả lời đúng</dt>
-              <dd>{session.correctCount} / 15</dd>
-            </div>
-          </dl>
+        <section className="panel result">
+          <span className="eyebrow">
+            {session.endReason === "COMPLETED" ? "CHINH PHỤC THÀNH CÔNG" : "PHIÊN CHƠI ĐÃ KẾT THÚC"}
+          </span>
+          <h2>{session.endReason === "COMPLETED" ? "Bạn là triệu phú!" : "Cảm ơn bạn đã thử sức!"}</h2>
+          <strong className="big-money">{money(session.totalMoney)}</strong>
+          <p>Trả lời đúng {session.correctCount} / 15 câu · {reasons[session.endReason] ?? "Đã kết thúc"}</p>
           {session.endReason === "WRONG_ANSWER" && state?.explanation && (
             <p>{state.explanation}</p>
           )}

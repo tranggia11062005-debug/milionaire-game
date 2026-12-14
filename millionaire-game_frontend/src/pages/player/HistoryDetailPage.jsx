@@ -3,6 +3,7 @@ import EmptyState from "../../components/common/EmptyState.jsx";
 import Loading from "../../components/common/Loading.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
 import RetryNotice from "../../components/common/RetryNotice.jsx";
+import Stat from "../../components/common/Stat.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import { date, money } from "../../lib/api.js";
 import { useLoad } from "../../lib/useLoad.js";
@@ -15,22 +16,30 @@ export function HistoryAnswers({ answers }) {
     return <EmptyState title="Ván này chưa có đáp án đã chốt" />;
   }
   return (
-    <ol className="history-list" aria-label="Câu trả lời đã chốt">
-      {answers.map((answer) => (
-        <li key={answer.playerAnswerId} className="panel history-answer">
-          <p className={answer.isCorrect ? "history-correct" : "history-wrong"}>
-            Câu {answer.level} · {answer.isCorrect ? "Đúng" : "Sai"}
-          </p>
-          <h3>{answer.content}</h3>
-          <dl>
-            <dt>Bạn đã chọn</dt>
-            <dd>{answer.chosenAnswerText ?? "—"}</dd>
-            <dt>Đáp án đúng</dt>
-            <dd>{answer.correctAnswer?.answerText ?? "—"}</dd>
-          </dl>
-        </li>
-      ))}
-    </ol>
+    <div className="panel history-table">
+      <table aria-label="Câu trả lời đã chốt">
+        <thead>
+          <tr>
+            <th scope="col">Kết quả</th>
+            <th scope="col">Nội dung</th>
+            <th scope="col">Đã chọn</th>
+            <th scope="col">Đáp án đúng</th>
+          </tr>
+        </thead>
+        <tbody>
+          {answers.map((answer) => (
+            <tr key={answer.playerAnswerId}>
+              <th scope="row" className={answer.isCorrect ? "history-correct" : "history-wrong"}>
+                Câu {answer.level} · {answer.isCorrect ? "Đúng" : "Sai"}
+              </th>
+              <td>{answer.content}</td>
+              <td>{answer.chosenAnswerText ?? "-"}</td>
+              <td>{answer.correctAnswer?.answerText ?? "-"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -52,12 +61,11 @@ function HistoryDetail({ id }) {
       <RetryNotice error={error} onRetry={reload} />
       {session && (
         <>
-          <dl className="panel history-summary">
-            <div><dt>Trạng thái</dt><dd>{outcomeLabel(session.status)}</dd></div>
-            <div><dt>Bắt đầu</dt><dd>{date(session.startTime)}</dd></div>
-            <div><dt>Trả lời đúng</dt><dd>{session.correctCount}/15</dd></div>
-            <div><dt>Tiền thưởng</dt><dd>{money(session.totalMoney)}</dd></div>
-          </dl>
+          <div className="stats history-stats">
+            <Stat label="Trạng thái" value={outcomeLabel(session.status)} detail={date(session.startTime)} />
+            <Stat label="Trả lời đúng" value={session.correctCount + " / 15"} />
+            <Stat label="Tiền thưởng" value={money(session.totalMoney)} />
+          </div>
           <h2>Các câu đã trả lời</h2>
           <HistoryAnswers answers={detail.answers ?? []} />
         </>
