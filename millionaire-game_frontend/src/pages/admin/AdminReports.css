@@ -1,0 +1,33 @@
+.report-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.report-table {
+  overflow: auto;
+}
+
+.stats.report-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.report-breakdown {
+  margin-top: 28px;
+  padding: 24px;
+}
+
+.report-metric {
+  display: grid;
+  grid-template-columns: minmax(115px, 1fr) 2fr auto;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.report-metric progress {
+  width: 100%;
+  accent-color: var(--gold);
+}

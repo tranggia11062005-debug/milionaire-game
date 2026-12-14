@@ -16,7 +16,7 @@ export default function HomeHero({ user }) {
           và tiến đến phần thưởng 250 triệu đồng.
         </p>
         <div className="actions">
-          <Link className="btn" to={isAdmin ? "/admin/users" : "/lobby"}>
+          <Link className="btn" to={isAdmin ? "/admin" : "/lobby"}>
             {isAdmin ? "VÀO QUẢN TRỊ" : "CHƠI NGAY"}
           </Link>
           <Link className="btn outline" to="/guide">

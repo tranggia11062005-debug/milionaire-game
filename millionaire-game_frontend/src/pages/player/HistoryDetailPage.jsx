@@ -5,6 +5,7 @@ import PageHeading from "../../components/common/PageHeading.jsx";
 import RetryNotice from "../../components/common/RetryNotice.jsx";
 import Stat from "../../components/common/Stat.jsx";
 import Layout from "../../components/layout/Layout.jsx";
+import AdminLayout from "../../components/layout/AdminLayout.jsx";
 import { date, money } from "../../lib/api.js";
 import { useLoad } from "../../lib/useLoad.js";
 import { isGameSessionId } from "../../routers/gamePaths.js";
@@ -43,17 +44,18 @@ export function HistoryAnswers({ answers }) {
   );
 }
 
-function HistoryDetail({ id }) {
+function HistoryDetail({ id, admin, backPath }) {
   const { data, error, loading, reload } = useLoad("/game-history/" + id);
   const detail = data?.data;
   const session = detail?.session;
+  const PageLayout = admin ? AdminLayout : Layout;
 
   return (
-    <Layout>
+    <PageLayout>
       <PageHeading title={"Chi tiết ván #" + id} />
       <div className="actions">
-        <Link className="btn outline" to="/history">Về lịch sử</Link>
-        {session?.status === "IN_PROGRESS" && (
+        <Link className="btn outline" to={backPath}>Về lịch sử</Link>
+        {!admin && session?.status === "IN_PROGRESS" && (
           <Link className="btn" to={"/play/" + id}>Tiếp tục ván</Link>
         )}
       </div>
@@ -70,12 +72,13 @@ function HistoryDetail({ id }) {
           <HistoryAnswers answers={detail.answers ?? []} />
         </>
       )}
-    </Layout>
+    </PageLayout>
   );
 }
 
-export default function HistoryDetailPage() {
+export default function HistoryDetailPage({ admin = false }) {
   const { id } = useParams();
-  if (!isGameSessionId(id)) return <Navigate to="/history" replace />;
-  return <HistoryDetail id={id} />;
+  const backPath = admin ? "/admin/history" : "/history";
+  if (!isGameSessionId(id)) return <Navigate to={backPath} replace />;
+  return <HistoryDetail id={id} admin={admin} backPath={backPath} />;
 }

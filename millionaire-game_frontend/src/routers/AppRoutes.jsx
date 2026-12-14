@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import HomePage from "../pages/public/HomePage.jsx";
 import GuidePage from "../pages/public/GuidePage.jsx";
 import NewsPage from "../pages/public/NewsPage.jsx";
@@ -14,9 +14,12 @@ import GamePage from "../pages/player/GamePage.jsx";
 import ResultPage from "../pages/player/ResultPage.jsx";
 import HistoryPage from "../pages/player/HistoryPage.jsx";
 import HistoryDetailPage from "../pages/player/HistoryDetailPage.jsx";
+import RankingsPage from "../pages/player/RankingsPage.jsx";
 import UsersPage from "../pages/admin/UsersPage.jsx";
 import QuestionsPage from "../pages/admin/QuestionsPage.jsx";
 import PrizesPage from "../pages/admin/PrizesPage.jsx";
+import AdminHistoryPage from "../pages/admin/AdminHistoryPage.jsx";
+import DashboardPage from "../pages/admin/DashboardPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 export default function AppRoutes() {
   return (
@@ -55,7 +58,10 @@ export default function AppRoutes() {
         path="/history/:id"
         element={<ProtectedRoute player><HistoryDetailPage /></ProtectedRoute>}
       />
-      <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+      <Route path="/rankings" element={<ProtectedRoute><RankingsPage /></ProtectedRoute>} />
+      <Route path="/admin" element={<ProtectedRoute admin><DashboardPage /></ProtectedRoute>} />
+      <Route path="/admin/history" element={<ProtectedRoute admin><AdminHistoryPage /></ProtectedRoute>} />
+      <Route path="/admin/history/:id" element={<ProtectedRoute admin><HistoryDetailPage admin /></ProtectedRoute>} />
       <Route
         path="/admin/prizes"
         element={<ProtectedRoute admin><PrizesPage /></ProtectedRoute>}

@@ -69,6 +69,17 @@ assert.equal(renderAdminRoute(player, "/admin/questions"), "");
 assert.ok(renderAdminRoute(admin, "/admin/prizes").includes("Quản lý mốc tiền thưởng"));
 assert.equal(renderAdminRoute(player, "/admin/prizes"), "");
 assert.equal(renderAdminRoute(null, "/admin/prizes"), "");
+for (const [route, heading] of [
+  ["/admin", "Tổng quan hệ thống"],
+  ["/admin/history", "Lịch sử phiên chơi"],
+  ["/admin/history/1", "Chi tiết ván #1"],
+]) {
+  assert.ok(renderAdminRoute(admin, route).includes(heading));
+  assert.equal(renderAdminRoute(player, route), "");
+  assert.equal(renderAdminRoute(null, route), "");
+}
+assert.ok(renderAdminRoute(player, "/rankings").includes('aria-label="Khoảng thời gian xếp hạng"'));
+assert.equal(renderAdminRoute(null, "/rankings"), "");
 
 const prizesHtml = renderToString(
   <PrizeTable data={[{ currentLevel: 5, money: 3000000 }]} />,
@@ -141,6 +152,8 @@ assert.ok(!nextLifelines.includes("<progress"));
 
 const usersHtml = renderToString(
   <UserTable
+    currentUserId={admin.userId}
+    onRoleChange={() => {}}
     data={{
       users: [
         { ...admin, username: "admin", status: true },
@@ -152,6 +165,7 @@ const usersHtml = renderToString(
   />,
 );
 assert.ok(usersHtml.replaceAll("<!-- -->", "").includes("Trang 1 / 2"));
+assert.equal((usersHtml.match(/>Đổi vai trò<\/button>/g) ?? []).length, 1);
 assert.equal((usersHtml.match(/button[^>]*>Mở khóa<\/button>/g) ?? []).length, 1);
 assert.equal(new Set(articles.map((a) => a.slug)).size, articles.length);
 for (const article of articles) {
