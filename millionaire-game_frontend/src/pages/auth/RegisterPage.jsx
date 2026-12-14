@@ -1,29 +1,22 @@
 import { useState } from "react";
-import { api, message } from "../../lib/api";
+import { api } from "../../lib/api";
 import AuthLayout from "../../components/layout/AuthLayout";
 import RegisterForm from "../../components/auth/RegisterForm";
+import useFormSubmission, {
+  passwordConfirmationError,
+} from "../../hooks/useFormSubmission.js";
 export default function RegisterPage() {
   const [values, setValues] = useState({});
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function submit(e) {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
-    if (values.password !== values.confirm) {
-      setError("Mật khẩu xác nhận chưa khớp.");
-      return;
-    }
-    setBusy(true);
-    try {
-      await api.post("/auth/register", values);
-      setSuccess("Đăng ký thành công. Bạn có thể đăng nhập ngay.");
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setBusy(false);
-    }
+  const { error, success, busy, submit } = useFormSubmission();
+  function register(event) {
+    return submit(
+      event,
+      async () => {
+        await api.post("/auth/register", values);
+        return "Đăng ký thành công. Bạn có thể đăng nhập ngay.";
+      },
+      passwordConfirmationError(values.password, values.confirm),
+    );
   }
   return (
     <AuthLayout>
@@ -33,7 +26,7 @@ export default function RegisterPage() {
         error={error}
         success={success}
         busy={busy}
-        onSubmit={submit}
+        onSubmit={register}
       />
     </AuthLayout>
   );

@@ -1,4 +1,11 @@
 package com.trieuphu.millionaire_game_backend.dto.response;
 
+import java.util.List;
+import org.springframework.data.domain.Page;
+
 public record PageResponse<T>(
-    java.util.List<T> content, long totalElements, int totalPages, int number) {}
+        List<T> content, long totalElements, int totalPages, int number) {
+    public static <T> PageResponse<T> from(Page<T> page) {
+        return new PageResponse<>(page.getContent(), page.getTotalElements(), page.getTotalPages(), page.getNumber());
+    }
+}

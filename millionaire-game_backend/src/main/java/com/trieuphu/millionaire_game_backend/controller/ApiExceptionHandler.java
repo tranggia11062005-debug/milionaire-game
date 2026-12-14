@@ -14,23 +14,27 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 public class ApiExceptionHandler {
     @ExceptionHandler(ApiException.class)
     ResponseEntity<Map<String, String>> handleApi(ApiException exception) {
-        return ResponseEntity.status(exception.status).body(Map.of("message", exception.getMessage()));
+        return error(exception.status, exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException exception) {
         var field = exception.getBindingResult().getFieldError();
         String message = field == null ? "Dữ liệu không hợp lệ." : "Trường " + field.getField() + " không hợp lệ.";
-        return ResponseEntity.badRequest().body(Map.of("message", message));
+        return error(HttpStatus.BAD_REQUEST, message);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     ResponseEntity<Map<String, String>> handleInvalidParameter(MethodArgumentTypeMismatchException exception) {
-        return ResponseEntity.badRequest().body(Map.of("message", "Tham số " + exception.getName() + " không hợp lệ."));
+        return error(HttpStatus.BAD_REQUEST, "Tham số " + exception.getName() + " không hợp lệ.");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<Map<String, String>> handleMalformedBody() {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Nội dung JSON không hợp lệ."));
+        return error(HttpStatus.BAD_REQUEST, "Nội dung JSON không hợp lệ.");
+    }
+
+    private static ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(Map.of("message", message));
     }
 }

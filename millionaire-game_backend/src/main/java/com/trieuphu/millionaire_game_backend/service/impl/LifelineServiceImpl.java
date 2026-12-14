@@ -18,17 +18,15 @@ import tools.jackson.databind.ObjectMapper;
 public class LifelineServiceImpl implements LifelineService {
     private final GameSessionService games;
     private final GameSessionRepository sessions;
-    private final SessionQuestionRepository questions;
     private final LifelineUsageRepository usages;
     private final CurrentUser actor;
     private final ObjectMapper json;
 
     public LifelineServiceImpl(GameSessionService games, GameSessionRepository sessions,
-                               SessionQuestionRepository questions, LifelineUsageRepository usages,
+                               LifelineUsageRepository usages,
                                CurrentUser actor, ObjectMapper json) {
         this.games = games;
         this.sessions = sessions;
-        this.questions = questions;
         this.usages = usages;
         this.actor = actor;
         this.json = json;
@@ -38,7 +36,7 @@ public class LifelineServiceImpl implements LifelineService {
     @Transactional(readOnly = true)
     public List<LifelineResponse> list(Long id) {
         GameSession session = sessions.findById(id).orElseThrow(ApiException::missing);
-        if (!session.user.userId.equals(actor.id())) throw ApiException.forbidden();
+        actor.requireOwnership(session.user.userId, false);
         var history = new EnumMap<LifelineType, LifelineResponse>(LifelineType.class);
         for (var usage : usages.findBySessionSessionId(id)) {
             history.put(usage.type, view(usage, json.readValue(usage.resultJson, Effect.class)));
@@ -50,13 +48,13 @@ public class LifelineServiceImpl implements LifelineService {
     @Override
     @Transactional(noRollbackFor = GameSessionServiceImpl.TimeExpired.class)
     public LifelineResponse use(Long id, LifelineType type) {
-        // current() locks the session and checks ownership, deadline and answer state.
-        var current = games.current(id);
+        // The session lock covers the snapshot, availability check and lifeline write.
+        var current = games.currentQuestion(id);
         if (usages.existsBySessionSessionIdAndType(id, type)) {
             throw ApiException.conflict("Quyền trợ giúp này đã được sử dụng trong phiên.");
         }
-        var question = questions.findCurrent(id, actor.id(), current.level()).orElseThrow(ApiException::missing);
-        var options = Arrays.asList(json.readValue(question.playableAnswers(), AnswerResponse[].class));
+        var question = current.snapshot();
+        var options = current.options();
         var correct = options.stream().filter(AnswerResponse::isCorrect).findFirst()
                 .orElseThrow(() -> ApiException.conflict("Câu hỏi thiếu đáp án đúng."));
         Effect effect = switch (type) {
@@ -68,7 +66,7 @@ public class LifelineServiceImpl implements LifelineService {
         var usage = new LifelineUsage();
         usage.session = question.session;
         usage.type = type;
-        usage.level = current.level();
+        usage.level = question.level;
         usage.usedAt = Instant.now();
         usage.resultJson = json.writeValueAsString(effect);
         usages.save(usage);

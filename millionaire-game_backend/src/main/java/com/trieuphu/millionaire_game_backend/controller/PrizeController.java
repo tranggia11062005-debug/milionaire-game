@@ -1,6 +1,7 @@
 package com.trieuphu.millionaire_game_backend.controller;
 
 import com.trieuphu.millionaire_game_backend.dto.request.*;
+import com.trieuphu.millionaire_game_backend.dto.response.DataResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.PrizeResponse;
 import com.trieuphu.millionaire_game_backend.service.PrizeService;
 import jakarta.validation.Valid;
@@ -17,24 +18,24 @@ public class PrizeController {
     }
 
     @GetMapping
-    public Result<List<PrizeResponse>> list() {
-        return new Result<>(true, prizes.list());
+    public DataResponse<List<PrizeResponse>> list() {
+        return DataResponse.ok(prizes.list());
     }
 
     @GetMapping("/{level}")
-    public Result<PrizeResponse> get(@PathVariable("level") int level) {
-        return new Result<>(true, prizes.get(level));
+    public DataResponse<PrizeResponse> get(@PathVariable("level") int level) {
+        return DataResponse.ok(prizes.get(level));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Result<PrizeResponse> create(@Valid @RequestBody CreatePrizeRequest request) {
-        return new Result<>(true, prizes.create(request.currentLevel(), request.money()));
+    public DataResponse<PrizeResponse> create(@Valid @RequestBody CreatePrizeRequest request) {
+        return DataResponse.ok(prizes.create(request.currentLevel(), request.money()));
     }
 
     @PutMapping("/{level}")
-    public Result<PrizeResponse> update(@PathVariable("level") int level, @Valid @RequestBody UpdatePrizeRequest request) {
-        return new Result<>(true, prizes.update(level, request.money()));
+    public DataResponse<PrizeResponse> update(@PathVariable("level") int level, @Valid @RequestBody UpdatePrizeRequest request) {
+        return DataResponse.ok(prizes.update(level, request.money()));
     }
 
     @DeleteMapping("/{level}")
@@ -42,6 +43,4 @@ public class PrizeController {
     public void delete(@PathVariable("level") int level) {
         prizes.delete(level);
     }
-
-    public record Result<T>(boolean success, T data) {}
 }

@@ -7,9 +7,9 @@ import com.trieuphu.millionaire_game_backend.dto.response.DifficultyResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.PageResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.PlayerQuestionResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.QuestionResponse;
-import com.trieuphu.millionaire_game_backend.entity.Answer;
 import com.trieuphu.millionaire_game_backend.entity.Question;
 import com.trieuphu.millionaire_game_backend.exception.ApiException;
+import com.trieuphu.millionaire_game_backend.mapper.ApiMapper;
 import com.trieuphu.millionaire_game_backend.repository.AnswerRepository;
 import com.trieuphu.millionaire_game_backend.repository.DifficultyRepository;
 import com.trieuphu.millionaire_game_backend.repository.QuestionRepository;
@@ -19,6 +19,7 @@ import com.trieuphu.millionaire_game_backend.service.QuestionService;
 import com.trieuphu.millionaire_game_backend.specification.QuestionSpecification;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
@@ -52,25 +53,18 @@ public class QuestionServiceImpl implements QuestionService {
 
     @Override
     public PageResponse<QuestionResponse> list(String search, Long difficultyId, String category, int page, int size) {
-        if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE) {
-            throw ApiException.bad("Trang phải từ 0 và kích thước trang từ 1 đến 100.");
-        }
+        Pagination.validate(page, size);
         if ((search != null && search.length() > 100) || (category != null && category.length() > 100)) {
             throw ApiException.bad("Từ khóa hoặc danh mục chỉ được tối đa 100 ký tự.");
         }
         var result = questions.findAll(QuestionSpecification.filter(search, difficultyId, category),
                 PageRequest.of(page, size, Sort.by("questionId").descending()));
-        if (result.isEmpty()) {
-            return new PageResponse<>(List.of(), result.getTotalElements(), result.getTotalPages(), result.getNumber());
-        }
         var questionIds = result.getContent().stream().map(q -> q.questionId).toList();
-        var answersByQuestion = answers.findByQuestionQuestionIdInAndActiveTrueOrderByAnswerId(questionIds)
-                .stream().collect(Collectors.groupingBy(a -> a.question.questionId,
-                        Collectors.mapping(QuestionServiceImpl::answerView, Collectors.toList())));
-        var content = result.getContent().stream()
-                .map(q -> view(q, answersByQuestion.getOrDefault(q.questionId, List.of())))
-                .toList();
-        return new PageResponse<>(content, result.getTotalElements(), result.getTotalPages(), result.getNumber());
+        Map<Long, List<AnswerResponse>> answersByQuestion = questionIds.isEmpty() ? Map.of()
+                : answers.findByQuestionQuestionIdInAndActiveTrueOrderByAnswerId(questionIds)
+                        .stream().collect(Collectors.groupingBy(a -> a.question.questionId,
+                                Collectors.mapping(ApiMapper::answer, Collectors.toList())));
+        return PageResponse.from(result.map(q -> view(q, answersByQuestion.getOrDefault(q.questionId, List.of()))));
     }
 
     @Override
@@ -113,9 +107,7 @@ public class QuestionServiceImpl implements QuestionService {
     @Transactional
     @Override
     public QuestionResponse save(Long id, QuestionRequest request) {
-        if (request.answers().stream().filter(AnswerRequest::isCorrect).count() != 1) {
-            throw ApiException.bad("Câu hỏi phải có đúng một đáp án chính xác.");
-        }
+        AnswerRules.requireSingleCorrect(request.answers().stream().filter(AnswerRequest::isCorrect).count());
         Question question = id == null ? new Question() : lock(id);
         question.difficulty = difficulties.findById(request.difficultyId())
                 .orElseThrow(() -> ApiException.bad("Mức độ không hợp lệ."));
@@ -129,14 +121,8 @@ public class QuestionServiceImpl implements QuestionService {
             answers.findByQuestionQuestionIdAndActiveTrueOrderByAnswerId(id)
                     .forEach(answer -> answer.active = false);
         }
-        var updated = answers.saveAll(request.answers().stream().map(input -> {
-            Answer answer = new Answer();
-            answer.question = question;
-            answer.answerText = input.answerText().strip();
-            answer.isCorrect = input.isCorrect();
-            return answer;
-        }).toList());
-        return view(question, updated.stream().map(QuestionServiceImpl::answerView).toList());
+        var updated = answers.saveAll(request.answers().stream().map(input -> ApiMapper.newAnswer(question, input)).toList());
+        return view(question, updated.stream().map(ApiMapper::answer).toList());
     }
 
     @Transactional
@@ -172,7 +158,7 @@ public class QuestionServiceImpl implements QuestionService {
                     }
                     choices.add(new PlayerQuestionResponse.Choice(id.asLong(), text.asText()));
                 }
-                if (choices.size() >= 2 && choices.size() <= 4) {
+                if (AnswerRules.hasValidCount(choices.size())) {
                     return choices;
                 }
             }
@@ -188,7 +174,7 @@ public class QuestionServiceImpl implements QuestionService {
 
     private List<AnswerResponse> activeAnswers(Long id) {
         return answers.findByQuestionQuestionIdAndActiveTrueOrderByAnswerId(id).stream()
-                .map(QuestionServiceImpl::answerView).toList();
+                .map(ApiMapper::answer).toList();
     }
 
     private QuestionResponse view(Question question) {
@@ -200,7 +186,4 @@ public class QuestionServiceImpl implements QuestionService {
                 q.difficulty.levelName, q.category, Objects.toString(q.explanation, ""), activeAnswers);
     }
 
-    private static AnswerResponse answerView(Answer answer) {
-        return new AnswerResponse(answer.answerId, answer.answerText, answer.isCorrect);
-    }
 }

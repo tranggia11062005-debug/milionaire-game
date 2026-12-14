@@ -31,12 +31,10 @@ public class GameHistoryServiceImpl implements GameHistoryService {
 
     @Override
     public PageResponse<SessionResponse> list(int page, int size) {
-        if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE) {
-            throw ApiException.bad("Trang phải từ 0 và kích thước trang từ 1 đến 100.");
-        }
+        Pagination.validate(page, size);
         var result = sessions.findByUserUserIdOrderByStartTimeDescSessionIdDesc(actor.id(), PageRequest.of(page, size))
                 .map(ApiMapper::session);
-        return new PageResponse<>(result.getContent(), result.getTotalElements(), result.getTotalPages(), page);
+        return PageResponse.from(result);
     }
 
     @Override
@@ -54,20 +52,14 @@ public class GameHistoryServiceImpl implements GameHistoryService {
     @Override
     public PlayerAnswerResponse answer(Long answerId) {
         var row = answers.answerDetail(answerId).orElseThrow(ApiException::missing);
-        requireAccess(row.getOwnerId());
+        actor.requireOwnership(row.getOwnerId(), true);
         return view(row);
     }
 
     private GameSession visibleSession(Long id) {
         var session = sessions.findById(id).orElseThrow(ApiException::missing);
-        requireAccess(session.user.userId);
+        actor.requireOwnership(session.user.userId, true);
         return session;
-    }
-
-    private void requireAccess(Long ownerId) {
-        if (!ownerId.equals(actor.id()) && !"ADMIN".equals(actor.get().role.roleName)) {
-            throw ApiException.forbidden();
-        }
     }
 
     private List<PlayerAnswerResponse> submittedAnswers(Long sessionId) {

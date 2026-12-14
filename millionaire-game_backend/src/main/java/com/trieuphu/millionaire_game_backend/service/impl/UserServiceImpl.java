@@ -2,15 +2,18 @@ package com.trieuphu.millionaire_game_backend.service.impl;
 
 import com.trieuphu.millionaire_game_backend.dto.request.AdminUserUpdateRequest;
 import com.trieuphu.millionaire_game_backend.dto.request.ProfileRequest;
+import com.trieuphu.millionaire_game_backend.dto.response.RoleResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.UserPageResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.UserResponse;
 import com.trieuphu.millionaire_game_backend.entity.User;
 import com.trieuphu.millionaire_game_backend.exception.ApiException;
 import com.trieuphu.millionaire_game_backend.mapper.ApiMapper;
 import com.trieuphu.millionaire_game_backend.repository.AuthTokenRepository;
+import com.trieuphu.millionaire_game_backend.repository.RoleRepository;
 import com.trieuphu.millionaire_game_backend.repository.UserRepository;
 import com.trieuphu.millionaire_game_backend.service.CurrentUser;
 import com.trieuphu.millionaire_game_backend.service.UserService;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -25,19 +28,19 @@ public class UserServiceImpl implements UserService {
     private static final Set<String> SORT_FIELDS = Set.of("username", "fullName", "email", "createdAt");
     private final UserRepository users;
     private final AuthTokenRepository tokens;
+    private final RoleRepository roles;
     private final CurrentUser currentUser;
 
-    public UserServiceImpl(UserRepository users, AuthTokenRepository tokens, CurrentUser currentUser) {
+    public UserServiceImpl(UserRepository users, AuthTokenRepository tokens, RoleRepository roles, CurrentUser currentUser) {
         this.users = users;
         this.tokens = tokens;
+        this.roles = roles;
         this.currentUser = currentUser;
     }
 
     @Override
     public UserPageResponse list(String search, String role, Boolean status, String sortBy, String sortDir, int page, int size) {
-        if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE) {
-            throw ApiException.bad("Trang phải từ 0 và kích thước trang từ 1 đến 100.");
-        }
+        Pagination.validate(page, size);
         if (search != null && search.length() > 100 || role != null && role.length() > 20) {
             throw ApiException.bad("Thông tin tìm kiếm hoặc lọc quá dài.");
         }
@@ -72,6 +75,34 @@ public class UserServiceImpl implements UserService {
         User user = users.lockById(id).orElseThrow(ApiException::missing);
         applyStatus(user, status);
         return ApiMapper.user(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse updateRole(Long id, String role) {
+        Long adminId = currentUser.id();
+        if (adminId.equals(id)) {
+            throw ApiException.bad("Không thể đổi vai trò của tài khoản quản trị đang dùng.");
+        }
+
+        // Lock both accounts in ID order so two administrators cannot revoke each other's access concurrently.
+        boolean adminFirst = adminId < id;
+        User first = users.lockById(adminFirst ? adminId : id).orElseThrow(ApiException::missing);
+        User second = users.lockById(adminFirst ? id : adminId).orElseThrow(ApiException::missing);
+        User administrator = adminFirst ? first : second;
+        User user = adminFirst ? second : first;
+        if (!administrator.status || !"ADMIN".equalsIgnoreCase(administrator.role.roleName)) {
+            throw ApiException.forbidden();
+        }
+
+        user.role = roles.findByRoleNameIgnoreCase(role)
+                .orElseThrow(() -> ApiException.bad("Vai trò không hợp lệ."));
+        return ApiMapper.user(user);
+    }
+
+    @Override
+    public List<RoleResponse> roles() {
+        return roles.findAll(Sort.by("roleId")).stream().map(ApiMapper::role).toList();
     }
 
     @Override

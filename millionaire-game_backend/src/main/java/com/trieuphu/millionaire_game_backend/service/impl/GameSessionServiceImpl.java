@@ -72,8 +72,9 @@ public class GameSessionServiceImpl implements GameSessionService {
 
     private void snapshot(GameSession session, int level, Question q, long prizeMoney) {
         var options = answers.findByQuestionQuestionIdAndActiveTrueOrderByAnswerId(q.questionId).stream()
-                .map(a -> new AnswerResponse(a.answerId, a.answerText, a.isCorrect)).toList();
-        if (options.size() < 2 || options.size() > 4 || options.stream().filter(AnswerResponse::isCorrect).count() != 1) {
+                .map(ApiMapper::answer).toList();
+        if (!AnswerRules.hasValidCount(options.size())
+                || !AnswerRules.hasSingleCorrect(options.stream().filter(AnswerResponse::isCorrect).count())) {
             throw ApiException.conflict("Đáp án vừa thay đổi. Vui lòng bắt đầu lại phiên chơi.");
         }
 
@@ -97,15 +98,17 @@ public class GameSessionServiceImpl implements GameSessionService {
 
     @Override
     public PlayerQuestionResponse current(Long id) {
-        GameSession s = playing(id);
-        if (s.answered) throw ApiException.conflict("Câu hỏi đã được trả lời.");
-        return playerView(item(s));
+        return playerView(currentQuestion(id));
+    }
+
+    @Override
+    public CurrentQuestion currentQuestion(Long id) {
+        return questionInPlay(requireUnanswered(id));
     }
 
     @Override
     public AnswerResult submit(Long id, SubmitAnswerRequest request) {
-        GameSession s = playing(id);
-        if (s.answered) throw ApiException.conflict("Câu hỏi đã được trả lời.");
+        GameSession s = requireUnanswered(id);
         SessionQuestion q = item(s);
         if (!request.questionId().equals(q.question.questionId)) throw ApiException.conflict("Câu hỏi không phải câu hiện tại.");
         var choices = options(q);
@@ -138,7 +141,7 @@ public class GameSessionServiceImpl implements GameSessionService {
         s.currentLevel++;
         s.answered = false;
         s.questionStartedAt = Instant.now();
-        return playerView(item(s));
+        return playerView(questionInPlay(s));
     }
 
     @Override
@@ -157,10 +160,14 @@ public class GameSessionServiceImpl implements GameSessionService {
 
     private GameSession load(Long id, boolean allowAdmin) {
         var s = sessions.lock(id).orElseThrow(ApiException::missing);
-        if (!s.user.userId.equals(actor.id()) && !(allowAdmin && "ADMIN".equals(actor.get().role.roleName))) {
-            throw ApiException.forbidden();
-        }
+        actor.requireOwnership(s.user.userId, allowAdmin);
         return s;
+    }
+
+    private GameSession requireUnanswered(Long id) {
+        GameSession session = playing(id);
+        if (session.answered) throw ApiException.conflict("Câu hỏi đã được trả lời.");
+        return session;
     }
 
     private GameSession playing(Long id) {
@@ -199,8 +206,15 @@ public class GameSessionServiceImpl implements GameSessionService {
         return Arrays.asList(json.readValue(q.playableAnswers(), AnswerResponse[].class));
     }
 
-    private PlayerQuestionResponse playerView(SessionQuestion q) {
-        var choices = options(q).stream().map(a -> new PlayerQuestionResponse.Choice(a.answerId(), a.answerText())).toList();
+    private CurrentQuestion questionInPlay(GameSession session) {
+        var snapshot = item(session);
+        return new CurrentQuestion(snapshot, options(snapshot));
+    }
+
+    private PlayerQuestionResponse playerView(CurrentQuestion question) {
+        var q = question.snapshot();
+        var choices = question.options().stream()
+                .map(a -> new PlayerQuestionResponse.Choice(a.answerId(), a.answerText())).toList();
         return new PlayerQuestionResponse(q.question.questionId, q.level, q.contentSnapshot, choices);
     }
 }

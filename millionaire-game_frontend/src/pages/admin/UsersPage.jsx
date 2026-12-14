@@ -9,7 +9,8 @@ import Notice from "../../components/common/Notice.jsx";
 import UserTable from "../../components/admin/users/UserTable.jsx";
 import UserEditForm from "../../components/admin/users/UserEditForm.jsx";
 import { useAuth } from "../../context/auth";
-import { api, message } from "../../lib/api";
+import { api } from "../../lib/api";
+import useFormSubmission from "../../hooks/useFormSubmission.js";
 import { useLoad } from "../../lib/useLoad";
 import "./UsersPage.css";
 
@@ -18,9 +19,8 @@ export default function UsersPage() {
   const [filters, setFilters] = useState({ search: "", role: "", status: "" });
   const [page, setPage] = useState(0);
   const [edit, setEdit] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
-  const [success, setSuccess] = useState("");
+  const { error: problem, success, busy, submit, run, clearFeedback, clearError } =
+    useFormSubmission({ keepSuccess: true });
   const params = new URLSearchParams({ page, ...filters });
   if (!filters.status) params.delete("status");
   const { data, error, loading, reload } = useLoad("/users?" + params);
@@ -34,15 +34,11 @@ export default function UsersPage() {
 
   function startEdit(account) {
     setEdit({ ...account, phone: account.phone ?? "" });
-    setProblem("");
-    setSuccess("");
+    clearFeedback();
   }
 
-  async function saveUser(event) {
-    event.preventDefault();
-    setBusy(true);
-    setProblem("");
-    try {
+  function saveUser(event) {
+    return submit(event, async () => {
       const { data } = await api.put("/users/" + edit.userId, {
         fullName: edit.fullName,
         email: edit.email,
@@ -51,35 +47,25 @@ export default function UsersPage() {
       });
       if (data.data.userId === user.userId) setUser(data.data);
       setEdit(null);
-      setSuccess(data.message);
       setPage(0);
       reload();
-    } catch (error) {
-      setProblem(message(error));
-    } finally {
-      setBusy(false);
-    }
+      return data.message;
+    });
   }
 
-  async function changeStatus(account) {
+  function changeStatus(account) {
     const action = account.status ? "Khóa" : "Mở khóa";
     if (!window.confirm(action + " tài khoản " + account.username + "?")) return;
 
-    setBusy(true);
-    setProblem("");
-    setSuccess("");
-    try {
+    clearFeedback();
+    return run(async () => {
       const { data } = await api.patch("/users/" + account.userId + "/status", {
         status: !account.status,
       });
-      setSuccess(data.message);
       setPage(0);
       reload();
-    } catch (error) {
-      setProblem(message(error));
-    } finally {
-      setBusy(false);
-    }
+      return data.message;
+    });
   }
 
   return (
@@ -93,7 +79,7 @@ export default function UsersPage() {
           onSubmit={saveUser}
           onCancel={() => {
             setEdit(null);
-            setProblem("");
+            clearError();
           }}
           busy={busy}
           problem={problem}

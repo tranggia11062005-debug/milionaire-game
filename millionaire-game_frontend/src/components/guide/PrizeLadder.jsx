@@ -1,4 +1,5 @@
-import { prizes, formatMoney } from "../../data/gameGuide.js";
+import { prizes } from "../../data/gameGuide.js";
+import { formatMoney } from "../../lib/format.js";
 export default function PrizeLadder() {
   return (
     <section className="panel public-card" aria-labelledby="prize-title">

@@ -9,6 +9,7 @@ import Lifelines from "../../components/game/Lifelines.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import useGameSession from "../../hooks/useGameSession.js";
 import { money } from "../../lib/api.js";
+import { isGameSessionId } from "../../routers/gamePaths.js";
 import "./Gameplay.css";
 
 function Game({ id }) {
@@ -124,6 +125,6 @@ function Game({ id }) {
 
 export default function GamePage() {
   const { id } = useParams();
-  if (!/^[1-9]\d*$/.test(id ?? "")) return <Navigate to="/lobby" replace />;
+  if (!isGameSessionId(id)) return <Navigate to="/lobby" replace />;
   return <Game key={id} id={id} />;
 }

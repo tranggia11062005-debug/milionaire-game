@@ -35,4 +35,18 @@ public interface PlayerAnswerRepository extends JpaRepository<PlayerAnswer, Long
 
     @Query(HISTORY_SELECT + " where a.playerAnswerId = :id")
     Optional<HistoryRow> answerDetail(@Param("id") Long answerId);
+
+    @Query("""
+            select a.isCorrect as correct, count(a) as answerCount
+            from PlayerAnswer a join a.session s
+            where (:startedFrom is null or s.startTime >= :startedFrom)
+              and (:startedTo is null or s.startTime <= :startedTo)
+            group by a.isCorrect
+            """)
+    List<AnswerCount> countByCorrectness(@Param("startedFrom") Instant from, @Param("startedTo") Instant to);
+
+    interface AnswerCount {
+        boolean getCorrect();
+        long getAnswerCount();
+    }
 }

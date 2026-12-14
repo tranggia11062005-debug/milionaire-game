@@ -15,27 +15,25 @@ public class GameSessionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Result<SessionResponse> start() { return new Result<>(true, sessions.start()); }
+    public DataResponse<SessionResponse> start() { return DataResponse.ok(sessions.start()); }
 
     @GetMapping({"/{id}", "/{id}/status"})
-    public Result<SessionResponse> get(@PathVariable("id") Long id) { return new Result<>(true, sessions.get(id)); }
+    public DataResponse<SessionResponse> get(@PathVariable("id") Long id) { return DataResponse.ok(sessions.get(id)); }
 
     @GetMapping("/{id}/current-question")
-    public Result<PlayerQuestionResponse> current(@PathVariable("id") Long id) { return new Result<>(true, sessions.current(id)); }
+    public DataResponse<PlayerQuestionResponse> current(@PathVariable("id") Long id) { return DataResponse.ok(sessions.current(id)); }
 
     @PostMapping("/{id}/submit-answer")
-    public Result<AnswerResult> submit(@PathVariable("id") Long id, @Valid @RequestBody SubmitAnswerRequest request) {
-        return new Result<>(true, sessions.submit(id, request));
+    public DataResponse<AnswerResult> submit(@PathVariable("id") Long id, @Valid @RequestBody SubmitAnswerRequest request) {
+        return DataResponse.ok(sessions.submit(id, request));
     }
 
     @PostMapping("/{id}/next-question")
-    public Result<PlayerQuestionResponse> next(@PathVariable("id") Long id) { return new Result<>(true, sessions.next(id)); }
+    public DataResponse<PlayerQuestionResponse> next(@PathVariable("id") Long id) { return DataResponse.ok(sessions.next(id)); }
 
     @PostMapping("/{id}/stop")
-    public Result<SessionResponse> stop(@PathVariable("id") Long id) { return new Result<>(true, sessions.stop(id)); }
+    public DataResponse<SessionResponse> stop(@PathVariable("id") Long id) { return DataResponse.ok(sessions.stop(id)); }
 
     @GetMapping("/{id}/result")
-    public Result<SessionResponse> result(@PathVariable("id") Long id) { return new Result<>(true, sessions.result(id)); }
-
-    public record Result<T>(boolean success, T data) {}
+    public DataResponse<SessionResponse> result(@PathVariable("id") Long id) { return DataResponse.ok(sessions.result(id)); }
 }

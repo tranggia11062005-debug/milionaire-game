@@ -131,8 +131,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void changePassword(ChangePasswordRequest request) {
         checkNewPassword(request.newPassword(), request.confirmPassword());
-        Long userId = currentUser.id();
-        User user = users.lockById(userId).filter(account -> account.status)
+        User user = users.lockById(currentUser.id()).filter(account -> account.status)
                 .orElseThrow(CurrentUser::unauthorized);
         if (!matches(request.currentPassword(), user)) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Mật khẩu hiện tại không đúng.");
@@ -140,10 +139,7 @@ public class AuthServiceImpl implements AuthService {
         if (request.newPassword().equals(request.currentPassword())) {
             throw ApiException.bad("Mật khẩu mới phải khác mật khẩu hiện tại.");
         }
-        user.passwordHash = request.newPassword();
-        user.passwordPlaintext = true;
-        user.clearPasswordReset();
-        tokens.deleteUserSessions(userId);
+        replacePassword(user, request.newPassword(), true);
     }
 
     @Override
@@ -189,15 +185,19 @@ public class AuthServiceImpl implements AuthService {
                         && account.passwordResetExpiresAt.isAfter(Instant.now()))
                 .orElseThrow(() -> ApiException.bad("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."));
 
-        user.passwordHash = passwords.encode(password);
-        user.passwordPlaintext = false;
-        user.clearPasswordReset();
-        tokens.deleteUserSessions(user.userId);
+        replacePassword(user, passwords.encode(password), false);
     }
 
     @Override
     public UserResponse me() {
         return ApiMapper.user(currentUser.get());
+    }
+
+    private void replacePassword(User user, String storedPassword, boolean plaintext) {
+        user.passwordHash = storedPassword;
+        user.passwordPlaintext = plaintext;
+        user.clearPasswordReset();
+        tokens.deleteUserSessions(user.userId);
     }
 
     private boolean matches(String password, User user) {

@@ -5,6 +5,7 @@ import PageHeading from "../../components/common/PageHeading.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import { money } from "../../lib/api.js";
 import { useLoad } from "../../lib/useLoad.js";
+import { isGameSessionId } from "../../routers/gamePaths.js";
 import "./Gameplay.css";
 
 const reasons = {
@@ -53,6 +54,6 @@ function GameResult({ id }) {
 
 export default function ResultPage() {
   const { id } = useParams();
-  if (!/^[1-9]\d*$/.test(id ?? "")) return <Navigate to="/lobby" replace />;
+  if (!isGameSessionId(id)) return <Navigate to="/lobby" replace />;
   return <GameResult id={id} />;
 }

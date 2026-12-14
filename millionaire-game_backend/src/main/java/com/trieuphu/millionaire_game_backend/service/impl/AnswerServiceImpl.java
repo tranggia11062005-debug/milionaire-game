@@ -5,6 +5,7 @@ import com.trieuphu.millionaire_game_backend.dto.response.AnswerResponse;
 import com.trieuphu.millionaire_game_backend.entity.Answer;
 import com.trieuphu.millionaire_game_backend.entity.Question;
 import com.trieuphu.millionaire_game_backend.exception.ApiException;
+import com.trieuphu.millionaire_game_backend.mapper.ApiMapper;
 import com.trieuphu.millionaire_game_backend.repository.AnswerRepository;
 import com.trieuphu.millionaire_game_backend.repository.QuestionRepository;
 import com.trieuphu.millionaire_game_backend.service.AnswerService;
@@ -28,11 +29,7 @@ public class AnswerServiceImpl implements AnswerService {
         Question question = lockQuestion(questionId);
         List<Answer> active = answers.lockActiveForQuestion(questionId);
         validateAnswers(active.size() + 1, countCorrect(active) + (request.isCorrect() ? 1 : 0));
-        Answer answer = new Answer();
-        answer.question = question;
-        answer.answerText = request.answerText().strip();
-        answer.isCorrect = request.isCorrect();
-        return view(answers.save(answer));
+        return ApiMapper.answer(answers.save(ApiMapper.newAnswer(question, request)));
     }
 
     @Override
@@ -41,9 +38,8 @@ public class AnswerServiceImpl implements AnswerService {
         Answer answer = findAnswer(active, id);
         long correct = countCorrect(active) - (answer.isCorrect ? 1 : 0) + (request.isCorrect() ? 1 : 0);
         validateAnswers(active.size(), correct);
-        answer.answerText = request.answerText().strip();
-        answer.isCorrect = request.isCorrect();
-        return view(answer);
+        ApiMapper.updateAnswer(answer, request);
+        return ApiMapper.answer(answer);
     }
 
     @Override
@@ -74,15 +70,9 @@ public class AnswerServiceImpl implements AnswerService {
     }
 
     private static void validateAnswers(int count, long correct) {
-        if (count < 2 || count > 4) {
+        if (!AnswerRules.hasValidCount(count)) {
             throw ApiException.bad("Câu hỏi phải có từ 2 đến 4 đáp án.");
         }
-        if (correct != 1) {
-            throw ApiException.bad("Câu hỏi phải có đúng một đáp án chính xác.");
-        }
-    }
-
-    private static AnswerResponse view(Answer answer) {
-        return new AnswerResponse(answer.answerId, answer.answerText, answer.isCorrect);
+        AnswerRules.requireSingleCorrect(correct);
     }
 }

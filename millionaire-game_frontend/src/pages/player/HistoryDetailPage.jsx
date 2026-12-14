@@ -1,12 +1,12 @@
 import { Link, Navigate, useParams } from "react-router-dom";
-import Button from "../../components/common/Button.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import Loading from "../../components/common/Loading.jsx";
-import Notice from "../../components/common/Notice.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
+import RetryNotice from "../../components/common/RetryNotice.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import { date, money } from "../../lib/api.js";
 import { useLoad } from "../../lib/useLoad.js";
+import { isGameSessionId } from "../../routers/gamePaths.js";
 import { outcomeLabel } from "./gameHistory.js";
 import "./History.css";
 
@@ -49,12 +49,7 @@ function HistoryDetail({ id }) {
         )}
       </div>
       {loading && <Loading />}
-      {error && (
-        <>
-          <Notice>{error}</Notice>
-          <Button type="button" onClick={reload}>Tải lại</Button>
-        </>
-      )}
+      <RetryNotice error={error} onRetry={reload} />
       {session && (
         <>
           <dl className="panel history-summary">
@@ -73,6 +68,6 @@ function HistoryDetail({ id }) {
 
 export default function HistoryDetailPage() {
   const { id } = useParams();
-  if (!/^[1-9]\d*$/.test(id ?? "")) return <Navigate to="/history" replace />;
+  if (!isGameSessionId(id)) return <Navigate to="/history" replace />;
   return <HistoryDetail id={id} />;
 }

@@ -50,5 +50,3 @@ export const questions = [
       "Nếu hết thời gian trước khi chốt, phiên chơi kết thúc và số tiền được tính theo mốc an toàn đã đạt. Luôn theo dõi đồng hồ khi cân nhắc phương án.",
   },
 ];
-export const formatMoney = (value) =>
-  new Intl.NumberFormat("vi-VN").format(value) + " đ";

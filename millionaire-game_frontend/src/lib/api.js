@@ -1,4 +1,5 @@
 import axios from "axios";
+import { formatMoney } from "./format.js";
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
   timeout: 15000,
@@ -17,7 +18,6 @@ export function message(error) {
     "Không thể kết nối máy chủ. Vui lòng thử lại."
   );
 }
-export const money = (value) =>
-  new Intl.NumberFormat("vi-VN").format(value || 0) + " đ";
+export const money = (value) => formatMoney(value || 0);
 export const date = (value) =>
   value ? new Date(value).toLocaleString("vi-VN") : "—";

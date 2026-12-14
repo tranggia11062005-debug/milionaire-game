@@ -6,7 +6,10 @@ import PageHeading from "../../components/common/PageHeading.jsx";
 import ProfileForm from "../../components/profile/ProfileForm.jsx";
 import ChangePasswordForm from "../../components/profile/ChangePasswordForm.jsx";
 import { useAuth } from "../../context/auth";
-import { api, message } from "../../lib/api";
+import { api } from "../../lib/api";
+import useFormSubmission, {
+  passwordConfirmationError,
+} from "../../hooks/useFormSubmission.js";
 import "./ProfilePage.css";
 
 function profileFields(user) {
@@ -26,45 +29,27 @@ export default function ProfilePage() {
     newPassword: "",
     confirmPassword: "",
   });
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { error, success, busy, submit } = useFormSubmission();
 
-  async function save(event) {
-    event.preventDefault();
-    setError("");
-    setSuccess("");
-    setBusy(true);
-    try {
+  function save(event) {
+    return submit(event, async () => {
       const { data } = await api.put("/users/profile", values);
       setUser(data.data);
       setValues(profileFields(data.data));
-      setSuccess(data.message);
-    } catch (error) {
-      setError(message(error));
-    } finally {
-      setBusy(false);
-    }
+      return data.message;
+    });
   }
 
-  async function change(event) {
-    event.preventDefault();
-    setError("");
-    setSuccess("");
-    if (password.newPassword !== password.confirmPassword) {
-      setError("Mật khẩu xác nhận chưa khớp.");
-      return;
-    }
-    setBusy(true);
-    try {
-      await api.put("/auth/change-password", password);
-      clearSession();
-      go("/login", { replace: true, state: { passwordChanged: true } });
-    } catch (error) {
-      setError(message(error));
-    } finally {
-      setBusy(false);
-    }
+  function change(event) {
+    return submit(
+      event,
+      async () => {
+        await api.put("/auth/change-password", password);
+        clearSession();
+        go("/login", { replace: true, state: { passwordChanged: true } });
+      },
+      passwordConfirmationError(password.newPassword, password.confirmPassword),
+    );
   }
 
   return (

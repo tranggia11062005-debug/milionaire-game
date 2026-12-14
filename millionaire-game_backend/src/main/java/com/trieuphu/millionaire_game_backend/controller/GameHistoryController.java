@@ -14,25 +14,23 @@ public class    GameHistoryController {
     }
 
     @GetMapping("/game-history")
-    public Result<PageResponse<SessionResponse>> list(@RequestParam(name = "page", defaultValue = "0") int page,
+    public DataResponse<PageResponse<SessionResponse>> list(@RequestParam(name = "page", defaultValue = "0") int page,
                                                      @RequestParam(name = "size", defaultValue = "10") int size) {
-        return new Result<>(true, history.list(page, size));
+        return DataResponse.ok(history.list(page, size));
     }
 
     @GetMapping("/game-history/{sessionId}")
-    public Result<GameHistoryResponse> detail(@PathVariable("sessionId") Long id) {
-        return new Result<>(true, history.detail(id));
+    public DataResponse<GameHistoryResponse> detail(@PathVariable("sessionId") Long id) {
+        return DataResponse.ok(history.detail(id));
     }
 
     @GetMapping("/game-sessions/{sessionId}/answers")
-    public Result<List<PlayerAnswerResponse>> answers(@PathVariable("sessionId") Long id) {
-        return new Result<>(true, history.answers(id));
+    public DataResponse<List<PlayerAnswerResponse>> answers(@PathVariable("sessionId") Long id) {
+        return DataResponse.ok(history.answers(id));
     }
 
     @GetMapping("/player-answers/{id}")
-    public Result<PlayerAnswerResponse> answer(@PathVariable("id") Long id) {
-        return new Result<>(true, history.answer(id));
+    public DataResponse<PlayerAnswerResponse> answer(@PathVariable("id") Long id) {
+        return DataResponse.ok(history.answer(id));
     }
-
-    public record Result<T>(boolean success, T data) {}
 }

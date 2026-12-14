@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLoad } from "../../lib/useLoad";
-import { api, message } from "../../lib/api";
+import { api } from "../../lib/api";
+import useFormSubmission from "../../hooks/useFormSubmission.js";
 import Layout from "../../components/layout/Layout.jsx";
 import AdminNavigation from "../../components/layout/AdminNavigation.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
@@ -38,24 +39,18 @@ export default function QuestionsPage() {
   const difficulties = catalog.data?.data ?? [];
   const [edit, setEdit] = useState(null);
   const [remove, setRemove] = useState(null);
-  const [problem, setProblem] = useState("");
-  const [success, setSuccess] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { error: problem, success, busy, submit, run, clearFeedback } =
+    useFormSubmission({ keepSuccess: true });
   function openEditor(question) {
-    setProblem("");
-    setSuccess("");
+    clearFeedback();
     setEdit(structuredClone(question));
   }
   function confirmRemoval(question) {
-    setProblem("");
-    setSuccess("");
+    clearFeedback();
     setRemove(question);
   }
-  async function save(e) {
-    e.preventDefault();
-    setBusy(true);
-    setProblem("");
-    try {
+  function save(event) {
+    return submit(event, async () => {
       const { data: result } = await api[edit.questionId ? "put" : "post"](
         "/questions" + (edit.questionId ? "/" + edit.questionId : ""),
         {
@@ -70,29 +65,19 @@ export default function QuestionsPage() {
         },
       );
       setEdit(null);
-      setSuccess(result.message);
       setPage(0);
       reload();
-    } catch (e) {
-      setProblem(message(e));
-    } finally {
-      setBusy(false);
-    }
+      return result.message;
+    });
   }
-  async function del() {
-    setBusy(true);
-    setProblem("");
-    try {
+  function del() {
+    return run(async () => {
       await api.delete("/questions/" + remove.questionId);
       setRemove(null);
-      setSuccess("Đã xóa câu hỏi khỏi ngân hàng.");
       setPage(0);
       reload();
-    } catch (e) {
-      setProblem(message(e));
-    } finally {
-      setBusy(false);
-    }
+      return "Đã xóa câu hỏi khỏi ngân hàng.";
+    });
   }
   return (
     <Layout>

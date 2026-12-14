@@ -29,6 +29,12 @@ public class CurrentUser {
         return users.findById(id()).filter(user -> user.status).orElseThrow(CurrentUser::unauthorized);
     }
 
+    public void requireOwnership(Long ownerId, boolean allowAdmin) {
+        if (!ownerId.equals(id()) && !(allowAdmin && "ADMIN".equals(get().role.roleName))) {
+            throw ApiException.forbidden();
+        }
+    }
+
     public static ApiException unauthorized() {
         return new ApiException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập không hợp lệ.");
     }

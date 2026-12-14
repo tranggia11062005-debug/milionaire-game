@@ -1,10 +1,9 @@
 import { Link, useSearchParams } from "react-router-dom";
-import Button from "../../components/common/Button.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import Loading from "../../components/common/Loading.jsx";
-import Notice from "../../components/common/Notice.jsx";
 import PageHeading from "../../components/common/PageHeading.jsx";
 import Pagination from "../../components/common/Pagination.jsx";
+import RetryNotice from "../../components/common/RetryNotice.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import { date, money } from "../../lib/api.js";
 import { useLoad } from "../../lib/useLoad.js";
@@ -56,12 +55,7 @@ export default function HistoryPage() {
     <Layout>
       <PageHeading title="Lịch sử chơi" />
       {loading && <Loading />}
-      {error && (
-        <>
-          <Notice>{error}</Notice>
-          <Button type="button" onClick={reload}>Tải lại</Button>
-        </>
-      )}
+      <RetryNotice error={error} onRetry={reload} />
       {history?.totalElements === 0 && (
         <EmptyState title="Bạn chưa có ván chơi nào">
           <Link className="btn" to="/lobby">Vào sảnh chơi</Link>
