@@ -264,6 +264,10 @@ class MissingEndpointsTests {
         playerAnswer.session = session;
         playerAnswer.question = question;
         playerAnswer.answer = answer;
+        playerAnswer.level = 1;
+        playerAnswer.questionSnapshot = question.content;
+        playerAnswer.chosenAnswerSnapshot = answer.answerText;
+        playerAnswer.correctAnswerSnapshot = "Correct";
         playerAnswer.isCorrect = correct;
         playerAnswers.save(playerAnswer);
     }
