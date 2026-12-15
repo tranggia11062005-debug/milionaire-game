@@ -1,0 +1,23 @@
+name: Verify production HTTPS
+on:
+  push:
+    branches: [chore/verify-production-url]
+permissions: {}
+jobs:
+  check:
+    name: Public homepage and API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check homepage and API through the public domain
+        shell: bash
+        env:
+          PROD_URL: https://frontend-production-b6e7ff00.up.railway.app
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 15 --retry 12 --retry-all-errors --retry-delay 3 "$PROD_URL/" -o homepage.html
+          grep -Fq 'id="root"' homepage.html
+          echo 'Homepage returned the React entry point over HTTPS.'
+          curl --fail --silent --show-error --max-time 15 --retry 12 --retry-all-errors --retry-delay 3 "$PROD_URL/api/health" -o health.json
+          jq -e '.status == "UP"' health.json >/dev/null
+          echo 'Public /api/health returned status UP.'
