@@ -1,5 +1,6 @@
 package com.trieuphu.millionaire_game_backend.controller;
 
+import com.trieuphu.millionaire_game_backend.dto.request.QuestionImportRequest;
 import com.trieuphu.millionaire_game_backend.dto.request.QuestionRequest;
 import com.trieuphu.millionaire_game_backend.dto.response.ActionResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.AnswerResponse;
@@ -53,6 +54,13 @@ public class QuestionController {
         }
         return ActionResponse.ok("Đã lấy câu hỏi hiện tại.", questions.currentQuestion(sessionId, level));
     }
+    @PostMapping("/questions/import")
+    @ResponseStatus(HttpStatus.CREATED)
+    ActionResponse<Integer> importQuestions(@Valid @RequestBody QuestionImportRequest request) {
+        int count = questions.importQuestions(request.rows());
+        return ActionResponse.ok("Đã thêm " + count + " câu hỏi.", count);
+    }
+
 
     @PostMapping("/questions")
     @ResponseStatus(HttpStatus.CREATED)

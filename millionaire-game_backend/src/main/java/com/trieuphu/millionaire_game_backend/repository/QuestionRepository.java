@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface QuestionRepository
     extends JpaRepository<Question, Long>, JpaSpecificationExecutor<Question> {
+    @Query("select lower(q.content) from Question q where q.active = true and lower(q.content) in :contents")
+    java.util.Set<String> existingContents(@Param("contents") java.util.Collection<String> contents);
     Optional<Question> findByQuestionIdAndActiveTrue(Long id);
 
     Optional<Question> findFirstByActiveTrueAndDifficultyLevelNameOrderByQuestionIdAsc(String levelName);

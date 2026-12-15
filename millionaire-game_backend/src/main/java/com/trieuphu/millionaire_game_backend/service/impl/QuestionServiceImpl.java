@@ -1,6 +1,7 @@
 package com.trieuphu.millionaire_game_backend.service.impl;
 
 import com.trieuphu.millionaire_game_backend.dto.request.AnswerRequest;
+import com.trieuphu.millionaire_game_backend.dto.request.QuestionImportRequest;
 import com.trieuphu.millionaire_game_backend.dto.request.QuestionRequest;
 import com.trieuphu.millionaire_game_backend.dto.response.AnswerResponse;
 import com.trieuphu.millionaire_game_backend.dto.response.DifficultyResponse;
@@ -17,10 +18,8 @@ import com.trieuphu.millionaire_game_backend.repository.SessionQuestionRepositor
 import com.trieuphu.millionaire_game_backend.service.CurrentUser;
 import com.trieuphu.millionaire_game_backend.service.QuestionService;
 import com.trieuphu.millionaire_game_backend.specification.QuestionSpecification;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+
+import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -123,6 +122,38 @@ public class QuestionServiceImpl implements QuestionService {
         }
         var updated = answers.saveAll(request.answers().stream().map(input -> ApiMapper.newAnswer(question, input)).toList());
         return view(question, updated.stream().map(ApiMapper::answer).toList());
+    }
+
+    @Override
+    @Transactional
+    public int importQuestions(List<QuestionImportRequest.Row> rows) {
+        var levels = difficulties.findAll().stream().map(d -> d.difficultyId).collect(Collectors.toSet());
+        var contents = new HashSet<String>();
+        for (QuestionImportRequest.Row row : rows) {
+            var input = row.question();
+            String prefix = "Dòng " + row.line() + ": ";
+            if (!levels.contains(input.difficultyId())) {
+                throw ApiException.bad(prefix + "mức độ không hợp lệ.");
+            }
+            if (!AnswerRules.hasSingleCorrect(input.answers().stream().filter(AnswerRequest::isCorrect).count())
+                    || input.answers().stream().map(a -> a.answerText().strip().toLowerCase(Locale.ROOT))
+                    .distinct().count() != input.answers().size()) {
+                throw ApiException.bad(prefix + "các đáp án phải khác nhau và chỉ có một đáp án đúng.");
+            }
+            if (!contents.add(input.content().strip().toLowerCase(Locale.ROOT))) {
+                throw ApiException.bad(prefix + "câu hỏi trùng trong tệp.");
+            }
+        }
+        var existing = questions.existingContents(contents);
+        for (QuestionImportRequest.Row row : rows) {
+            if (existing.contains(row.question().content().strip().toLowerCase(Locale.ROOT))) {
+                throw ApiException.conflict("Dòng " + row.line() + ": câu hỏi đã có trong ngân hàng.");
+            }
+        }
+        for (QuestionImportRequest.Row row : rows) {
+            save(null, row.question());
+        }
+        return rows.size();
     }
 
     @Transactional
