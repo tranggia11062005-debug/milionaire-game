@@ -1,0 +1,93 @@
+.qi .qi-bar,
+.qi .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.qi .public-heading,
+.qi .public-heading p,
+.qi .qi-bar h2 {
+  margin: 0;
+}
+.qi .public-heading h1 {
+  margin-bottom: 6px;
+}
+.qi .qi-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, 1fr);
+  gap: 30px;
+  padding: 26px;
+  align-items: center;
+}
+.qi-drop {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 30px 16px;
+  background: #08336655;
+  border: 2px dashed #477ab0;
+  border-radius: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.qi-drop.over {
+  border-color: var(--gold);
+  background: #10489366;
+}
+.qi-drop button {
+  margin-top: 8px;
+}
+.qi-guide ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #cadcf3;
+  line-height: 1.75;
+  font-size: 14px;
+}
+.qi-guide li {
+  margin-top: 12px;
+  padding-left: 5px;
+}
+.qi-guide li::marker {
+  color: var(--gold);
+  font-weight: 700;
+}
+.qi-review {
+  padding: 6px 22px;
+  margin-top: 22px;
+}
+.qi-scroll {
+  overflow: auto;
+  margin: 16px 0;
+}
+.qi-review td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.qi-review th:nth-child(2) {
+  width: 50%;
+}
+.qi-review summary {
+  cursor: pointer;
+  margin: 4px 0;
+}
+.qi-review b {
+  color: #ffac98;
+  font-weight: 500;
+}
+.qi-review .qi-ok,
+.qi-review td span,
+.qi-review [role="status"] span {
+  color: #72e6c3;
+}
+.qi .pagination {
+  justify-content: center;
+}
+@media (max-width: 1050px) {
+  .qi .qi-upload {
+    grid-template-columns: 1fr;
+  }
+}

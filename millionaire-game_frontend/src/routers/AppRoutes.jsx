@@ -21,6 +21,7 @@ import PrizesPage from "../pages/admin/PrizesPage.jsx";
 import AdminHistoryPage from "../pages/admin/AdminHistoryPage.jsx";
 import DashboardPage from "../pages/admin/DashboardPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
+import QuestionImportPage from "../pages/admin/QuestionImportPage.jsx";
 export default function AppRoutes() {
   return (
     <Routes>
@@ -40,31 +41,91 @@ export default function AppRoutes() {
       />
       <Route
         path="/lobby"
-        element={<ProtectedRoute player><LobbyPage /></ProtectedRoute>}
+        element={
+          <ProtectedRoute player>
+            <LobbyPage />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/play/:id"
-        element={<ProtectedRoute player><GamePage /></ProtectedRoute>}
+        element={
+          <ProtectedRoute player>
+            <GamePage />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/result/:id"
-        element={<ProtectedRoute player><ResultPage /></ProtectedRoute>}
+        element={
+          <ProtectedRoute player>
+            <ResultPage />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/history"
-        element={<ProtectedRoute player><HistoryPage /></ProtectedRoute>}
+        element={
+          <ProtectedRoute player>
+            <HistoryPage />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/history/:id"
-        element={<ProtectedRoute player><HistoryDetailPage /></ProtectedRoute>}
+        element={
+          <ProtectedRoute player>
+            <HistoryDetailPage />
+          </ProtectedRoute>
+        }
       />
-      <Route path="/rankings" element={<ProtectedRoute><RankingsPage /></ProtectedRoute>} />
-      <Route path="/admin" element={<ProtectedRoute admin><DashboardPage /></ProtectedRoute>} />
-      <Route path="/admin/history" element={<ProtectedRoute admin><AdminHistoryPage /></ProtectedRoute>} />
-      <Route path="/admin/history/:id" element={<ProtectedRoute admin><HistoryDetailPage admin /></ProtectedRoute>} />
+      <Route
+        path="/rankings"
+        element={
+          <ProtectedRoute>
+            <RankingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/import"
+        element={
+          <ProtectedRoute admin>
+            <QuestionImportPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute admin>
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/history"
+        element={
+          <ProtectedRoute admin>
+            <AdminHistoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/history/:id"
+        element={
+          <ProtectedRoute admin>
+            <HistoryDetailPage admin />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/admin/prizes"
-        element={<ProtectedRoute admin><PrizesPage /></ProtectedRoute>}
+        element={
+          <ProtectedRoute admin>
+            <PrizesPage />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/admin/questions"

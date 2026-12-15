@@ -8,9 +8,13 @@ export default function AdminLayout({ children }) {
       <div className="admin-layout">
         <nav aria-label="Chức năng quản trị" className="panel sidebar">
           <span className="eyebrow">QUẢN TRỊ</span>
-          <NavLink to="/admin" end>Tổng quan</NavLink>
+          <NavLink to="/admin" end>
+            Tổng quan
+          </NavLink>
           <NavLink to="/admin/questions">Câu hỏi & đáp án</NavLink>
-          <NavLink to="/admin/users">Người dùng</NavLink>
+
+          <NavLink to="/admin/import">Import Excel</NavLink>
+          <NavLink to="/admin/users">Người chơi</NavLink>
           <NavLink to="/admin/history">Lịch sử chơi</NavLink>
           <NavLink to="/admin/prizes">Mốc tiền thưởng</NavLink>
         </nav>
