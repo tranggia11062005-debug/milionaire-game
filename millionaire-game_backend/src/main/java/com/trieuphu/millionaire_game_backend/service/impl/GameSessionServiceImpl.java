@@ -19,18 +19,24 @@ import tools.jackson.databind.ObjectMapper;
 @Transactional(noRollbackFor = GameSessionServiceImpl.TimeExpired.class)
 public class GameSessionServiceImpl implements GameSessionService {
     private static final List<String> DIFFICULTIES = List.of("Dễ", "Trung bình", "Khó");
+    private static final int QUESTIONS_PER_DIFFICULTY = 5;
     private final PrizeService prizes;
     private final GameSessionRepository sessions;
+    private final SessionQuestionRepository sessionQuestions;
     private final UserRepository users;
+    private final QuestionRepository questions;
     private final AnswerRepository answers;
     private final CurrentUser actor;
     private final EntityManager db;
     private final ObjectMapper json;
 
-    public GameSessionServiceImpl(GameSessionRepository sessions, UserRepository users, AnswerRepository answers,
+    public GameSessionServiceImpl(GameSessionRepository sessions, SessionQuestionRepository sessionQuestions,
+                                 UserRepository users, QuestionRepository questions, AnswerRepository answers,
                                  CurrentUser actor, EntityManager db, ObjectMapper json, PrizeService prizes) {
         this.sessions = sessions;
+        this.sessionQuestions = sessionQuestions;
         this.users = users;
+        this.questions = questions;
         this.answers = answers;
         this.actor = actor;
         this.db = db;
@@ -49,19 +55,36 @@ public class GameSessionServiceImpl implements GameSessionService {
         if (ladder.size() != 15) {
             throw ApiException.conflict("Cần cấu hình đủ 15 mốc tiền thưởng để bắt đầu phiên chơi.");
         }
+
+        var recentSessionIds = sessions.findTop5ByUserUserIdOrderByStartTimeDescSessionIdDesc(player.userId)
+                .stream().map(previous -> previous.sessionId).toList();
+        Map<Long, Long> appearances = new HashMap<>();
+        Set<Long> recentlyUsed = new HashSet<>();
+        if (!recentSessionIds.isEmpty()) {
+            for (var usage : sessionQuestions.summarizeUsage(player.userId, recentSessionIds)) {
+                appearances.put(usage.getQuestionId(), usage.getAppearances());
+                if (usage.getRecentAppearances() > 0) {
+                    recentlyUsed.add(usage.getQuestionId());
+                }
+            }
+        }
+        Comparator<Question> priority = Comparator
+                .comparing((Question q) -> recentlyUsed.contains(q.questionId))
+                .thenComparingLong(q -> appearances.getOrDefault(q.questionId, 0L));
+
         GameSession session = new GameSession();
         session.user = player;
         sessions.save(session);
         int level = 1;
         for (String difficulty : DIFFICULTIES) {
-            var selected = db.createQuery("""
-                    select q from Question q where q.active = true and q.difficulty.levelName = :difficulty
-                    and (select count(a) from Answer a where a.question=q and a.active=true) between 2 and 4
-                    and (select count(a) from Answer a where a.question=q and a.active=true and a.isCorrect=true)=1
-                    order by function('rand')
-                    """, Question.class).setParameter("difficulty", difficulty).setMaxResults(5).getResultList();
-            if (selected.size() != 5) throw ApiException.conflict("Cần ít nhất 5 câu hỏi hợp lệ ở mức " + difficulty + ".");
-            for (Question q : selected) {
+            var candidates = new ArrayList<>(questions.findPlayableByDifficulty(difficulty));
+            if (candidates.size() < QUESTIONS_PER_DIFFICULTY) {
+                throw ApiException.conflict("Cần ít nhất 5 câu hỏi hợp lệ ở mức " + difficulty + ".");
+            }
+            // Stable sorting keeps the shuffled order among questions with equal priority.
+            Collections.shuffle(candidates);
+            candidates.sort(priority);
+            for (Question q : candidates.subList(0, QUESTIONS_PER_DIFFICULTY)) {
                 snapshot(session, level, q, ladder.get(level - 1).money());
                 level++;
             }
