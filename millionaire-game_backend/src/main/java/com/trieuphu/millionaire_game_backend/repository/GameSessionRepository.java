@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 public interface GameSessionRepository extends JpaRepository<GameSession, Long> {
     Page<GameSession> findByUserUserIdOrderByStartTimeDescSessionIdDesc(Long userId, Pageable pageable);
 
+    List<GameSession> findTop5ByUserUserIdOrderByStartTimeDescSessionIdDesc(Long userId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from GameSession s where s.sessionId = :id")
     Optional<GameSession> lock(@Param("id") Long id);
